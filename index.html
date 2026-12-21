@@ -5409,32 +5409,50 @@ function initThree(){
     const opposite=root.clone(true);opposite.position.x=-6.0;threeScene.add(opposite);threeImportedAssets.push(opposite);
    });
   }).catch(()=>{});
-  // Detailed rigged 3D writer character (CC0), with real skinned mesh and run animation.
-  // Source: Grab3D "Man in T-Shirt and Jeans", rigged GLB, 372k triangles / PBR textures.
+  // Rigged human 3D runner with skeletal run animation.
+  // Three.js maintained sample asset (Soldier.glb); unlike the previous third-party API,
+  // this file is served from the same origin as the Three.js examples and has known clips.
   threePlayer=new T.Group();threeScene.add(threePlayer);
   const characterHead=new T.Group();threePlayer.add(characterHead);
   threeWorld={limb:[],head:characterHead,materials:{},floor};
+  const characterNote=document.getElementById('wr-mobile-note');
+  if(characterNote)characterNote.textContent='Caricamento personaggio umano 3D…';
   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
    const characterLoader=new GLTFLoader();
-   characterLoader.load('https://www.innerscene.com/api/library/run-sam-3d-person-animated-fa008c06/download',gltf=>{
+   characterLoader.load('https://threejs.org/examples/models/gltf/Soldier.glb',gltf=>{
     const character=gltf.scene;
-    const bounds=new T.Box3().setFromObject(character);const size=bounds.getSize(new T.Vector3());const center=bounds.getCenter(new T.Vector3());
-    const desiredHeight=2.0;if(size.y>0)character.scale.setScalar(desiredHeight/size.y);
+    const bounds=new T.Box3().setFromObject(character);
+    const size=bounds.getSize(new T.Vector3());
+    const center=bounds.getCenter(new T.Vector3());
+    const desiredHeight=2.0;
+    if(size.y>0)character.scale.setScalar(desiredHeight/size.y);
     character.position.set(-center.x*character.scale.x,-bounds.min.y*character.scale.y,-center.z*character.scale.z);
-    character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=T.FrontSide;o.material.needsUpdate=true}}});
+    // Runner faces down the tunnel, toward negative Z.
+    character.rotation.y=Math.PI;
+    character.traverse(o=>{
+     if(o.isMesh){
+      o.visible=true;o.castShadow=true;o.receiveShadow=true;
+      if(o.material){o.material.side=T.DoubleSide;o.material.needsUpdate=true}
+     }
+    });
     threePlayer.add(character);
     if(gltf.animations&&gltf.animations.length){
      threeCharacterMixer=new T.AnimationMixer(character);
-     const runClip=gltf.animations.find(a=>/run/i.test(a.name))||gltf.animations[0];
-     threeCharacterMixer.clipAction(runClip).reset().play();
+     const runClip=gltf.animations.find(a=>/run/i.test(a.name))||gltf.animations[1]||gltf.animations[0];
+     if(runClip)threeCharacterMixer.clipAction(runClip).reset().play();
     }
-    const note=document.getElementById('wr-mobile-note');
-    if(note)note.textContent='Personaggio 3D dettagliato con scheletro e animazione di corsa.';
-   },undefined,()=>{
-    const note=document.getElementById('wr-mobile-note');
-    if(note)note.textContent='Modello umano 3D non caricato. Riprova con connessione attiva.';
+    if(characterNote)characterNote.textContent='Personaggio umano 3D caricato · animazione di corsa attiva.';
+    console.info('Writer Run: personaggio 3D caricato',size,gltf.animations.map(a=>a.name));
+   },event=>{
+    if(event.total&&characterNote)characterNote.textContent='Caricamento personaggio 3D… '+Math.round(event.loaded/event.total*100)+'%';
+   },error=>{
+    console.error('Writer Run: errore caricamento Soldier.glb',error);
+    if(characterNote)characterNote.textContent='Errore caricamento personaggio 3D. Controlla la connessione e ricarica il gioco.';
    });
-  }).catch(()=>{});
+  }).catch(error=>{
+   console.error('Writer Run: GLTFLoader non disponibile',error);
+   if(characterNote)characterNote.textContent='Impossibile avviare il caricatore del personaggio 3D.';
+  });
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
    coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
