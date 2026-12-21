@@ -5424,10 +5424,12 @@ function initThree(){
     const bounds=new T.Box3().setFromObject(character);
     const size=bounds.getSize(new T.Vector3());
     const center=bounds.getCenter(new T.Vector3());
-    const desiredHeight=2.0;
+    // Keep the runner at a believable distance and scale in the third-person camera.
+    // The source GLB has a large visual footprint; normalize to a compact ~1.15 m game height.
+    const desiredHeight=1.15;
     if(size.y>0)character.scale.setScalar(desiredHeight/size.y);
-    character.position.set(-center.x*character.scale.x,-bounds.min.y*character.scale.y,-center.z*character.scale.z);
-    // Runner faces down the tunnel, toward negative Z.
+    character.position.set(-center.x*character.scale.x,-bounds.min.y*character.scale.y,-1.7-center.z*character.scale.z);
+    // Face toward the direction of travel.
     character.rotation.y=Math.PI;
     character.traverse(o=>{
      if(o.isMesh){
