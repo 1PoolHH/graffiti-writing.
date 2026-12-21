@@ -5346,6 +5346,15 @@ function initThree(){
   threeScene.add(new T.HemisphereLight(0xdcecff,0x35302a,1.65));let sun=new T.DirectionalLight(0xffe1ad,2.0);sun.position.set(-7,13,8);threeScene.add(sun);let fillLight=new T.PointLight(0x7db9d0,18,24,2);fillLight.position.set(0,4.7,-13);threeScene.add(fillLight);
   let floor=mat(0x343b3c),rail=mat(0x9ba6a8,.24,.85),wood=mat(0x403b35),yellow=mat(0xe4c14c),dark=mat(0x17222a),brick=mat(0x596168),windowMat=new T.MeshStandardMaterial({color:0x9bc7d2,emissive:0x31515b,metalness:.35,roughness:.2});
   box(threeScene,0,-.22,-37,8,.35,90,floor);
+  // Local bundled PBR-style SVG textures: no external asset CDN required.
+  const textureLoader=new T.TextureLoader();
+  const applyLocalTexture=(url,material,rx,ry,roughness)=>{
+   textureLoader.load(url,tex=>{tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(rx,ry);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,threeRenderer.capabilities.getMaxAnisotropy());material.map=tex;material.roughness=roughness;material.needsUpdate=true;},undefined,()=>{});
+  };
+  applyLocalTexture('./assets/textures/concrete_dirty.svg',floor,2,18,.96);
+  applyLocalTexture('./assets/textures/metro_brick.svg',brick,2,5,.92);
+  applyLocalTexture('./assets/textures/painted_metal.svg',rail,1,7,.48);
+
   // Three parallel tracks, sleepers and rails.
   for(let laneIndex=0;laneIndex<3;laneIndex++){let x=(laneIndex-1)*2.15;for(let side of [-.48,.48])box(threeScene,x+side,.03,-34,.11,.14,82,rail);for(let z=-2;z>-76;z-=1.55){let sleeper=box(threeScene,x,.015,z,1.3,.12,.34,wood);threeSleepers.push(sleeper)}}
   // Platform edges, walls, pillars and overhead station lights.
@@ -5453,6 +5462,8 @@ function initThree(){
    g.visible=false;threeScene.add(g);threePool.push(g);
   }
   threeLoading=false;threeReady=true;resize();
+  if(!document.getElementById('wr-texture-credit')){const credit=document.createElement('div');credit.id='wr-texture-credit';credit.textContent='Texture originali del progetto · ispirate a materiali CC0 · Writer Run';credit.style.cssText='position:absolute;left:8px;bottom:8px;z-index:5;padding:4px 7px;border-radius:4px;background:#101820bb;color:#e8e4d7;font:9px monospace;pointer-events:none';game.appendChild(credit);}
+
  }).catch(()=>{threeLoading=false;threeFailed=true;canvas.style.display='block';let note=document.getElementById('wr-mobile-note');if(note)note.textContent='Modalità grafica 2D di compatibilità: WebGL/Three.js non disponibile.'});
 }
 function clearThreeDynamic(){for(let o of threePool)o.visible=false}
