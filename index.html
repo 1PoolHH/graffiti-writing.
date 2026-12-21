@@ -5416,10 +5416,13 @@ function initThree(){
   threeWorld={limb:[],head:characterHead,materials:{},floor};
   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
    const characterLoader=new GLTFLoader();
-   characterLoader.load('https://grab3d.com/dl/man-in-t-shirt-rigged/man-in-t-shirt-rigged.glb',gltf=>{
+   characterLoader.load('https://www.innerscene.com/api/library/run-sam-3d-person-animated-fa008c06/download',gltf=>{
     const character=gltf.scene;
+    const bounds=new T.Box3().setFromObject(character);const size=bounds.getSize(new T.Vector3());const center=bounds.getCenter(new T.Vector3());
+    const desiredHeight=2.0;if(size.y>0)character.scale.setScalar(desiredHeight/size.y);
+    character.position.set(-center.x*character.scale.x,-bounds.min.y*character.scale.y,-center.z*character.scale.z);
     character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=T.FrontSide;o.material.needsUpdate=true}}});
-    character.scale.setScalar(1.0);character.position.set(0,0,0);threePlayer.add(character);
+    threePlayer.add(character);
     if(gltf.animations&&gltf.animations.length){
      threeCharacterMixer=new T.AnimationMixer(character);
      const runClip=gltf.animations.find(a=>/run/i.test(a.name))||gltf.animations[0];
@@ -5429,7 +5432,7 @@ function initThree(){
     if(note)note.textContent='Personaggio 3D dettagliato con scheletro e animazione di corsa.';
    },undefined,()=>{
     const note=document.getElementById('wr-mobile-note');
-    if(note)note.textContent='Modello 3D dettagliato non caricato: controlla la connessione.';
+    if(note)note.textContent='Modello umano 3D non caricato. Riprova con connessione attiva.';
    });
   }).catch(()=>{});
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
@@ -5483,7 +5486,7 @@ function threeDraw(){
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
  threePlayer.scale.y=slide>0?.82:1;
  if(threeCharacterMixer)threeCharacterMixer.update(frameDt);
- threeWorld.head.rotation.x=jump>0?-.08:0;
+ if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
  let targetX=threePlayer.position.x*.18;
  threeCamera.position.x+=(targetX-threeCamera.position.x)*(1-Math.exp(-frameDt*7));
