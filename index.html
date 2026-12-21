@@ -5409,38 +5409,30 @@ function initThree(){
     const opposite=root.clone(true);opposite.position.x=-6.0;threeScene.add(opposite);threeImportedAssets.push(opposite);
    });
   }).catch(()=>{});
-  // Procedural 3D writer character.
+  // Detailed rigged 3D writer character (CC0), with real skinned mesh and run animation.
+  // Source: Grab3D "Man in T-Shirt and Jeans", rigged GLB, 372k triangles / PBR textures.
   threePlayer=new T.Group();threeScene.add(threePlayer);
-  let skin=mat(0xb77b55),hood=mat(0xd64a35),pants=mat(0x202a35),shoes=mat(0xe6c64e),cap=mat(0x111820),black=mat(0x111820);
-  // Torso, neck and head with a layered streetwear silhouette.
-  box(threePlayer,0,1.28,0,.72,.88,.42,hood);
-  box(threePlayer,0,1.76,-.015,.34,.18,.32,skin);
-  let head=new T.Group();head.position.set(0,1.98,0);threePlayer.add(head);
-  let headGeo=new T.SphereGeometry(.29,16,12);let headMesh=new T.Mesh(headGeo,skin);headMesh.scale.set(.9,1.08,.88);head.add(headMesh);
-  let hair=new T.Mesh(new T.SphereGeometry(.3,16,8,0,Math.PI*2,0,Math.PI*.48),black);hair.position.y=.07;head.add(hair);
-  let capTop=new T.Mesh(new T.SphereGeometry(.31,16,8,0,Math.PI*2,0,Math.PI*.5),cap);capTop.scale.set(1,.48,1);capTop.position.y=.23;head.add(capTop);
-  let brim=box(head,0,.20,-.27,.43,.055,.22,cap);
-  let eyeMat=mat(0x171717);box(head,-.105,.015,-.255,.045,.035,.025,eyeMat);box(head,.105,.015,-.255,.045,.035,.025,eyeMat);
-  // Shoulder/hip pivots keep limbs attached naturally while running.
-  let limb=[];
-  for(let side of [-1,1]){
-   let legPivot=new T.Group();legPivot.position.set(side*.2,.91,0);threePlayer.add(legPivot);
-   box(legPivot,0,-.34,0,.25,.68,.27,pants);box(legPivot,0,-.72,-.10,.36,.17,.48,shoes);
-   let armPivot=new T.Group();armPivot.position.set(side*.43,1.59,0);threePlayer.add(armPivot);
-   box(armPivot,0,-.30,0,.19,.62,.20,hood);box(armPivot,0,-.63,-.015,.17,.16,.18,skin);
-   limb.push(legPivot,armPivot);
-  }
-  // Small backpack and hoodie details add readable depth.
-  box(threePlayer,-.43,1.28,.08,.22,.52,.34,mat(0x17232b));
-  box(threePlayer,0,1.22,-.218,.28,.22,.025,mat(0x9b3028));
-  // Streetwear details: hoodie seams, drawstrings, belt and sneaker soles.
-  const stitch=mat(0xf0d6a0,.8),hoodDark=mat(0x8e3028),sole=mat(0xf1eee2,.5);
-  box(threePlayer,-.19,1.30,-.222,.018,.58,.018,stitch);box(threePlayer,.19,1.30,-.222,.018,.58,.018,stitch);
-  box(threePlayer,0,1.02,-.225,.38,.035,.025,hoodDark);
-  box(threePlayer,-.08,1.52,-.225,.025,.19,.018,stitch);box(threePlayer,.08,1.52,-.225,.025,.19,.018,stitch);
-  box(threePlayer,-.2,.12,-.18,.38,.055,.52,sole);box(threePlayer,.2,.12,-.18,.38,.055,.52,sole);
-  box(threePlayer,-.54,1.31,.08,.08,.34,.28,mat(0x344653));
-  threeWorld={limb,head,materials:{hood,pants,shoes,skin,cap},floor};
+  const characterHead=new T.Group();threePlayer.add(characterHead);
+  let threeCharacterMixer=null;
+  threeWorld={limb:[],head:characterHead,materials:{},floor};
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
+   const characterLoader=new GLTFLoader();
+   characterLoader.load('https://grab3d.com/dl/man-in-t-shirt-rigged/man-in-t-shirt-rigged.glb',gltf=>{
+    const character=gltf.scene;
+    character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=T.FrontSide;o.material.needsUpdate=true}}});
+    character.scale.setScalar(1.0);character.position.set(0,0,0);threePlayer.add(character);
+    if(gltf.animations&&gltf.animations.length){
+     threeCharacterMixer=new T.AnimationMixer(character);
+     const runClip=gltf.animations.find(a=>/run/i.test(a.name))||gltf.animations[0];
+     threeCharacterMixer.clipAction(runClip).reset().play();
+    }
+    const note=document.getElementById('wr-mobile-note');
+    if(note)note.textContent='Personaggio 3D dettagliato con scheletro e animazione di corsa.';
+   },undefined,()=>{
+    const note=document.getElementById('wr-mobile-note');
+    if(note)note.textContent='Modello 3D dettagliato non caricato: controlla la connessione.';
+   });
+  }).catch(()=>{});
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
    coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
@@ -5490,11 +5482,9 @@ function threeDraw(){
  for(let s of threeSleepers){s.position.z+=travel;if(s.position.z>2)s.position.z-=78}
  let laneAlpha=1-Math.exp(-frameDt*22);
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
- threePlayer.scale.y=slide>0?.72:1;
- let swing=Math.sin(runTime*13)*.62;
- threeWorld.limb[0].rotation.x=swing;threeWorld.limb[2].rotation.x=-swing;
- threeWorld.limb[1].rotation.x=-swing*.72;threeWorld.limb[3].rotation.x=swing*.72;
- threeWorld.head.rotation.x=jump>0?-.08:Math.sin(runTime*13)*.025;
+ threePlayer.scale.y=slide>0?.82:1;
+ if(threeCharacterMixer)threeCharacterMixer.update(frameDt);
+ threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
  let targetX=threePlayer.position.x*.18;
  threeCamera.position.x+=(targetX-threeCamera.position.x)*(1-Math.exp(-frameDt*7));
