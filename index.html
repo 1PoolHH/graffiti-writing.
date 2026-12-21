@@ -5331,7 +5331,7 @@ let W=0,H=0,dpr=1,running=false,raf=0,last=0,frameDt=1/60,level=1,lane=1,targetL
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function save(){try{localStorage.setItem('writerRunSave',JSON.stringify(saved));localStorage.setItem('graffitiRunUnlocks',JSON.stringify(saved.unlocked.map(i=>rewards[i])));localStorage.setItem('graffitiUnlockedItems',JSON.stringify(saved.unlocked.map(i=>({id:rewards[i][2],name:rewards[i][1],icon:rewards[i][0]})))) }catch(e){}}
 
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeWorld=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeWorld=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[];
 addEventListener('resize',resize);resize();
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
@@ -5350,6 +5350,36 @@ function initThree(){
   for(let laneIndex=0;laneIndex<3;laneIndex++){let x=(laneIndex-1)*2.15;for(let side of [-.48,.48])box(threeScene,x+side,.03,-34,.11,.14,82,rail);for(let z=-2;z>-76;z-=1.55){let sleeper=box(threeScene,x,.015,z,1.3,.12,.34,wood);threeSleepers.push(sleeper)}}
   // Platform edges, walls, pillars and overhead station lights.
   for(let side of [-1,1]){box(threeScene,side*4.3,.15,-35,1.2,.35,82,brick);box(threeScene,side*5.2,3.2,-34,.35,6.4,82,mat(0x303a42));for(let z=-4;z>-75;z-=12){box(threeScene,side*3.7,2.6,z,.24,5.2,.24,dark);box(threeScene,side*3.7,5.2,z,.24,.12,.24,yellow)}}
+  // V6.1: tunnel modulare che scorre verso il runner, con plafoniere,
+  // travi, pannelli e murales procedurali ad alta leggibilità.
+  const muralTextures=[];
+  ['RUN THE LINE','NO SLEEP','WRITE YOUR NAME'].forEach((word,index)=>{
+   const cv=document.createElement('canvas');cv.width=768;cv.height=320;const q=cv.getContext('2d');
+   q.fillStyle=['#17232b','#25202d','#1b2926'][index];q.fillRect(0,0,768,320);
+   q.fillStyle='rgba(255,255,255,.07)';for(let n=0;n<1500;n++){q.fillRect(Math.random()*768,Math.random()*320,1+Math.random()*2,1+Math.random()*2)}
+   q.save();q.translate(384,174);q.rotate(-.045);q.textAlign='center';q.textBaseline='middle';
+   q.font='1000 104px Impact, sans-serif';q.lineJoin='round';q.lineWidth=25;q.strokeStyle='#080b10';q.strokeText(word,0,0);
+   q.lineWidth=12;q.strokeStyle=['#f04c39','#e7c94d','#36c6b0'][index];q.strokeText(word,0,0);
+   const grad=q.createLinearGradient(0,-65,0,65);grad.addColorStop(0,'#fff4c9');grad.addColorStop(.42,['#f6a33c','#e9e9e9','#c7f5a1'][index]);grad.addColorStop(1,['#d83c36','#657a91','#168d7d'][index]);q.fillStyle=grad;q.fillText(word,0,0);
+   q.font='900 25px monospace';q.fillStyle='#f6e8c9';q.fillText('WRITER RUN  •  METRO UNDERGROUND',0,112);q.restore();
+   q.fillStyle=['#f04c39','#e7c94d','#36c6b0'][index];q.fillRect(22,22,724,7);
+   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;muralTextures.push(tex);
+  });
+  const muralMats=muralTextures.map(tex=>new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
+  const lampMat=new T.MeshStandardMaterial({color:0xf8e8bc,emissive:0xffd88a,emissiveIntensity:2.1,roughness:.3});
+  const roofMat=mat(0x202a31,.86),beamMat=mat(0x111a21,.72),pipeMat=mat(0x68757a,.35,.72);
+  for(let seg=0;seg<7;seg++){
+   const group=new T.Group();group.position.z=-8-seg*11.5;threeScene.add(group);threeScroller.push(group);
+   box(group,0,6.25,0,10.8,.34,11.8,roofMat);
+   for(let side of [-1,1]){
+    box(group,side*3.15,3.0,0,.12,5.9,11.6,brick);
+    const mural=new T.Mesh(new T.PlaneGeometry(5.3,2.25),muralMats[(seg+(side>0?1:0))%muralMats.length]);
+    mural.position.set(side*3.075,2.45,0);mural.rotation.y=side<0?Math.PI/2:-Math.PI/2;group.add(mural);
+    box(group,side*2.7,6.02,0,.16,.13,10.8,lampMat);
+   }
+   for(let z of [-4.6,0,4.6]){box(group,0,6.0,z,9.8,.16,.18,beamMat);box(group,0,6.12,z,5.8,.08,.42,pipeMat)}
+   for(let side of [-1,1]){const glow=new T.PointLight(0xffdca2,7,10,2);glow.position.set(side*2.4,5.55,0);group.add(glow)}
+  }
   // Distant city blocks and station signs.
   for(let i=0;i<18;i++){let z=-8-i*4.3;for(let side of [-1,1]){let h=5+(i%5)*1.5;let b=box(threeScene,side*(8.2+(i%3)*1.3),h/2,z,3.2,h,3.3,mat(i%2?0x46525b:0x39464e));for(let yy=1;yy<h-1;yy+=1.3)for(let xx=-1;xx<=1;xx++)box(threeScene,side*(8.2+(i%3)*1.3)+xx*.8,yy,z+1.68,.35,.55,.04,windowMat)}}
   // Procedural train remains as a reliable fallback until the detailed GLB arrives.
@@ -5394,6 +5424,13 @@ function initThree(){
   // Small backpack and hoodie details add readable depth.
   box(threePlayer,-.43,1.28,.08,.22,.52,.34,mat(0x17232b));
   box(threePlayer,0,1.22,-.218,.28,.22,.025,mat(0x9b3028));
+  // Streetwear details: hoodie seams, drawstrings, belt and sneaker soles.
+  const stitch=mat(0xf0d6a0,.8),hoodDark=mat(0x8e3028),sole=mat(0xf1eee2,.5);
+  box(threePlayer,-.19,1.30,-.222,.018,.58,.018,stitch);box(threePlayer,.19,1.30,-.222,.018,.58,.018,stitch);
+  box(threePlayer,0,1.02,-.225,.38,.035,.025,hoodDark);
+  box(threePlayer,-.08,1.52,-.225,.025,.19,.018,stitch);box(threePlayer,.08,1.52,-.225,.025,.19,.018,stitch);
+  box(threePlayer,-.2,.12,-.18,.38,.055,.52,sole);box(threePlayer,.2,.12,-.18,.38,.055,.52,sole);
+  box(threePlayer,-.54,1.31,.08,.08,.34,.28,mat(0x344653));
   threeWorld={limb,head,materials:{hood,pants,shoes,skin,cap},floor};
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
@@ -5437,6 +5474,8 @@ function threeDraw(){
  }
  // Move the track details toward the camera. Wrapping keeps a seamless loop.
  let travel=frameDt*(.65+threeRunSpeed*.022)*12.5;
+ for(let segment of threeScroller){segment.position.z+=travel;if(segment.position.z>4)segment.position.z-=80;}
+
  for(let s of threeSleepers){s.position.z+=travel;if(s.position.z>2)s.position.z-=78}
  let laneAlpha=1-Math.exp(-frameDt*22);
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
@@ -5507,7 +5546,7 @@ line({x:-14,y:-65},{x:-23-step*8,y:-43+Math.abs(step)*4},'#d9b17d',7);line({x:14
 ctx.fillStyle='#c98f67';ctx.beginPath();ctx.arc(0,-84,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171d25';ctx.beginPath();ctx.arc(0,-89,14,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-14,-90,24,5);ctx.fillStyle='#f0e2c6';ctx.fillRect(3,-85,3,2);
 // shoe highlights
 ctx.fillStyle='#f2d14c';ctx.fillRect(-23,-4,12,4);ctx.fillRect(12,-4,12,4)}ctx.restore();}
-function draw(){if(threeReady){threeDraw();return}if(!threeFailed){initThree();return}ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake*12,(Math.random()-.5)*shake*9);ctx.clearRect(-20,-20,W+40,H+40);drawWorld();entities.slice().sort((a,b)=>b.z-a.z).forEach(o=>o.type==='coin'?drawCoin(o):drawObstacle(o));drawPlayer();if(invuln>0){ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='#e74436';ctx.globalAlpha=flash*.25;ctx.fillRect(0,0,W,H)}ctx.restore();}
+function draw(){if(threeReady){threeDraw();return}if(!threeFailed)initThree();ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake*12,(Math.random()-.5)*shake*9);ctx.clearRect(-20,-20,W+40,H+40);drawWorld();entities.slice().sort((a,b)=>b.z-a.z).forEach(o=>o.type==='coin'?drawCoin(o):drawObstacle(o));drawPlayer();if(invuln>0){ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='#e74436';ctx.globalAlpha=flash*.25;ctx.fillRect(0,0,W,H)}ctx.restore();}
 function spawnWave(){let roll=Math.random(),z=2.85;if(roll<.24){let l=Math.floor(Math.random()*3);for(let i=0;i<6;i++)entities.push({lane:l,z:z-i*.18,type:'coin',taken:false})}
 else if(roll<.43){let safe=Math.floor(Math.random()*3);for(let l=0;l<3;l++)if(l!==safe)entities.push({lane:l,z,type:l===safe?'coin':(Math.random()<.5?'barrier':'train'),variant:level%2})}
 else{let l=Math.floor(Math.random()*3),types=['barrier','cone','gate','train'];let type=types[Math.floor(Math.random()*types.length)];entities.push({lane:l,z,type,variant:level%2});if(Math.random()<.42)for(let i=0;i<4;i++)entities.push({lane:(l+1)%3,z:z-i*.2,type:'coin'})}}
