@@ -5401,11 +5401,70 @@ function initThree(){
   }
   // Distant city blocks and station signs.
   for(let i=0;i<18;i++){let z=-8-i*4.3;for(let side of [-1,1]){let h=5+(i%5)*1.5;let b=box(threeScene,side*(8.2+(i%3)*1.3),h/2,z,3.2,h,3.3,mat(i%2?0x46525b:0x39464e));for(let yy=1;yy<h-1;yy+=1.3)for(let xx=-1;xx<=1;xx++)box(threeScene,side*(8.2+(i%3)*1.3)+xx*.8,yy,z+1.68,.35,.55,.04,windowMat)}}
-  // Procedural train remains as a reliable fallback until the detailed GLB arrives.
+  // Detailed procedural 3D metro trains: rounded car bodies, glazed windows,
+  // sliding doors, continuous livery stripe, bogies, wheels, headlights and front cab.
+  const metroBodyMats=[mat(0xc8d0d1,.34,.48),mat(0xaeb9bd,.38,.42)];
+  const metroGlass=new T.MeshPhysicalMaterial({color:0x172b36,metalness:.32,roughness:.16,clearcoat:.85,clearcoatRoughness:.12});
+  const metroRed=mat(0xc43e31,.42,.18),metroDark=mat(0x18232a,.58,.35);
+  const metroRubber=mat(0x101518,.88),metroLight=new T.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc45b,emissiveIntensity:2.5,roughness:.25});
+  const metroTrim=mat(0x65747a,.3,.78);
+  function makeMetroTrain(side,index){
+   const train=new T.Group();train.position.set(side*2.15,0,-16.5-index*27);threeScene.add(train);
+   const shape=new T.Shape(),w=.84,h=2.85,r=.22;
+   shape.moveTo(-w+r,.12);shape.lineTo(w-r,.12);shape.quadraticCurveTo(w,.12,w,.12+r);
+   shape.lineTo(w,2.85-r);shape.quadraticCurveTo(w,2.85,w-r,2.85);
+   shape.lineTo(-w+r,2.85);shape.quadraticCurveTo(-w,2.85,-w,2.85-r);
+   shape.lineTo(-w,.12+r);shape.quadraticCurveTo(-w,.12,-w+r,.12);
+   const geo=new T.ExtrudeGeometry(shape,{depth:25,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:8});
+   geo.translate(0,0,-25);
+   const shell=new T.Mesh(geo,metroBodyMats[index%2]);shell.castShadow=true;shell.receiveShadow=true;train.add(shell);
+   // Lower chassis and continuous red metro belt.
+   box(train,0,.38,-12.5,1.62,.48,24.5,metroDark);
+   box(train,0,1.02,-12.5,1.72,.24,24.3,metroRed);
+   box(train,0,2.78,-12.5,1.62,.10,24.4,metroTrim);
+   // Repeated passenger windows and door bays on both visible sides.
+   for(const sideSign of [-1,1]){
+    for(let n=0;n<6;n++){
+     const z=-2.2-n*3.65;
+     box(train,sideSign*.852,2.02,z,.035,.88,2.45,metroDark);
+     box(train,sideSign*.875,2.02,z,.018,.76,2.30,metroGlass);
+     box(train,sideSign*.89,2.02,z,.012,.035,2.32,metroTrim);
+     box(train,sideSign*.89,1.12,z,.018,1.12,1.10,metroBodyMats[index%2]);
+     box(train,sideSign*.905,1.12,z,.02,.78,.76,metroGlass);
+     box(train,sideSign*.918,1.12,z+(.4),.012,.72,.025,metroTrim);
+     box(train,sideSign*.918,1.12,z-(.4),.012,.72,.025,metroTrim);
+     box(train,sideSign*.92,1.12,z,.018,.035,.82,metroTrim);
+     box(train,sideSign*.92,1.12,z,.018,.035,.82,metroTrim);
+    }
+    // Wheel bogies with paired dark metal wheels and suspension.
+    for(const z of [-3.1,-21.5]){
+     box(train,sideSign*.72,.48,z,.18,.38,2.25,metroDark);
+     for(const dz of [-.72,.72]){
+      const wheel=new T.Mesh(new T.CylinderGeometry(.31,.31,.16,20),metroRubber);
+      wheel.rotation.z=Math.PI/2;wheel.position.set(sideSign*.91,.38,z+dz);train.add(wheel);
+      const hub=new T.Mesh(new T.CylinderGeometry(.12,.12,.18,16),metroTrim);
+      hub.rotation.z=Math.PI/2;hub.position.set(sideSign*.91,.38,z+dz);train.add(hub);
+     }
+    }
+   }
+   // Driver cab at the near end, with panoramic windscreen and destination display.
+   box(train,0,2.22,.045,1.25,.78,.055,metroGlass);
+   box(train,0,2.72,.085,1.28,.17,.07,metroDark);
+   box(train,0,2.72,.13,.88,.08,.025,yellow);
+   for(const x of [-.57,.57]){
+    const lamp=new T.Mesh(new T.CylinderGeometry(.12,.12,.06,18),metroLight);
+    lamp.rotation.x=Math.PI/2;lamp.position.set(x,.72,.10);train.add(lamp);
+    box(train,x,.39,.09,.24,.14,.08,metroDark);
+   }
+   box(train,0,.18,.08,.62,.20,.14,metroDark);
+   // Front windscreen wiper pair and coupling.
+   for(const x of [-.25,.25]){const wiper=box(train,x,2.02,.105,.018,.48,.025,metroTrim);wiper.rotation.z=x<0?-.18:.18}
+   const coupler=new T.Mesh(new T.CylinderGeometry(.11,.11,.34,12),metroDark);coupler.position.set(0,.35,.23);train.add(coupler);
+   return train;
+  }
   threeFallbackTrain=new T.Group();threeScene.add(threeFallbackTrain);
-  for(let side of [-1,1]){let x=side*4.55;box(threeFallbackTrain,x,1.55,-29,1.35,2.8,25,trainSurface);box(threeFallbackTrain,x,2.55,-29,1.39,.22,25,yellow);box(threeFallbackTrain,x,0.22,-29,1.42,.18,25,dark);for(let z=-17;z>-42;z-=3.4){box(threeFallbackTrain,x-side*.69,2.0,z,.035,.95,2.35,windowMat);box(threeFallbackTrain,x-side*.69,1.05,z,.035,1.15,.12,dark)}}
-  // Keep the locally textured train and platforms active. External preview GLBs were
-  // overriding these meshes with mismatched scale/materials on mobile.
+  makeMetroTrain(-1,0);makeMetroTrain(1,1);
+  // Cars now have recognizable metro proportions and detailed side/front fittings.
     // Rigged human 3D runner with skeletal run animation.
   // Three.js maintained sample asset (Soldier.glb); unlike the previous third-party API,
   // this file is served from the same origin as the Three.js examples and has known clips.
@@ -5422,8 +5481,8 @@ function initThree(){
     const size=bounds.getSize(new T.Vector3());
     const center=bounds.getCenter(new T.Vector3());
     // Keep the runner at a believable distance and scale in the third-person camera.
-    // The source GLB has a large visual footprint; normalize to a compact ~1.15 m game height.
-    const desiredHeight=0.78;
+    // Scale the runner to fit the tunnel and leave clear space around the rails.
+    const desiredHeight=0.52;
     if(size.y>0)character.scale.setScalar(desiredHeight/size.y);
     character.position.set(-center.x*character.scale.x,-bounds.min.y*character.scale.y,-1.7-center.z*character.scale.z);
     // Face toward the direction of travel.
