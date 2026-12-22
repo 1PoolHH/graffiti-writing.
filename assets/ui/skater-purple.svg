@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#8756c5" stop-opacity=".42"/><stop offset="1" stop-color="#15131d"/></linearGradient><linearGradient id="hood" x2="0" y2="1"><stop stop-color="#8756c5"/><stop offset="1" stop-color="#292331"/></linearGradient></defs>
+<rect width="220" height="260" rx="22" fill="url(#bg)"/>
+<path d="M25 232L195 232" stroke="#f1c7ff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(0 2)" stroke="#17151d" stroke-width="5" stroke-linejoin="round">
+<!-- skateboard --> <g transform="rotate(-8 111 231)"><rect x="53" y="220" width="116" height="13" rx="6" fill="#f1c7ff"/><circle cx="76" cy="239" r="7" fill="#17151d"/><circle cx="151" cy="239" r="7" fill="#17151d"/></g>
+<!-- legs and baggy pants --> <path d="M83 153Q73 174 76 198L69 219Q84 230 100 220L111 184L119 220Q137 231 153 218L144 189Q151 168 136 151Z" fill="#292331"/>
+<path d="M78 187Q93 194 108 188L101 218Q85 226 70 218Z" fill="#292331"/><path d="M119 188Q136 196 148 187L155 218Q140 228 121 219Z" fill="#292331"/>
+<!-- sneakers --> <path d="M68 215Q84 210 101 218L105 229Q83 236 63 228Z" fill="#f3f0e9"/><path d="M120 218Q139 209 154 216L165 229Q143 237 119 229Z" fill="#f3f0e9"/>
+<path d="M70 225H103M125 226H161" stroke="#8756c5" stroke-width="4"/>
+<!-- hoodie torso --> <path d="M77 81Q91 70 111 72Q133 70 148 85L157 146Q145 160 112 159Q78 160 64 146Z" fill="url(#hood)"/>
+<path d="M84 82Q111 100 140 82" fill="none" stroke="#f1c7ff" stroke-width="4"/><path d="M97 121Q111 129 126 121" fill="none" stroke="#17151d" stroke-width="3"/><path d="M110 100V153" stroke="#292331" stroke-width="3"/>
+<!-- arms --> <path d="M76 90Q60 101 54 130L44 153Q52 164 64 157L84 119Z" fill="#8756c5"/><path d="M147 91Q163 101 169 128L180 148Q174 162 161 156L140 118Z" fill="#8756c5"/>
+<path d="M43 150Q52 145 65 155L62 169Q49 175 40 164Z" fill="#b87955"/><path d="M161 153Q174 144 183 151L187 164Q174 176 162 166Z" fill="#b87955"/>
+<!-- head --> <path d="M87 49Q88 25 111 25Q136 26 137 52L132 82Q111 100 91 80Z" fill="#bd805e"/>
+<path d="M84 45Q84 16 114 15Q143 17 145 43L137 44Q121 32 91 45Z" fill="#292331"/><path d="M80 42Q111 35 147 43L145 52Q110 46 79 53Z" fill="#8756c5"/>
+<path d="M99 62h5M121 62h5" stroke="#17151d" stroke-width="4" stroke-linecap="round"/><path d="M104 74Q112 79 120 73" fill="none" stroke="#6f3c35" stroke-width="3" stroke-linecap="round"/>
+<!-- backpack strap --> <path d="M84 85Q78 113 85 143" fill="none" stroke="#f1c7ff" stroke-width="5"/>
+</g>
+<text x="110" y="253" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="10" font-weight="900" letter-spacing="2">STREET CREW</text></svg>
