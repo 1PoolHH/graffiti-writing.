@@ -5464,8 +5464,9 @@ function initThree(){
     ac.globalAlpha=.22;for(let k=0;k<110;k++){ac.fillStyle=k%2?'#d9d4c8':'#090b0e';ac.fillRect(Math.random()*1024,Math.random()*512,Math.random()*90+8,Math.random()*3+1)}ac.globalAlpha=1;
     ac.save();ac.translate(512,265);ac.rotate((Math.random()-.5)*.045);
     ac.font='900 italic 150px Impact, sans-serif';ac.textAlign='center';ac.textBaseline='middle';
-    ac.lineWidth=22;ac.strokeStyle='#11151a';ac.strokeText(['WRITER','STREET','RUN','STYLE'][Math.floor(Math.random()*4)],0,0);
-    ac.fillStyle=['#f04c37','#f0c63b','#35c6c2','#e8e7df'][Math.floor(Math.random()*4)];ac.fillText(['WRITER','STREET','RUN','STYLE'][Math.floor(Math.random()*4)],0,0);
+    const muralWord=['WRITER','STREET','RUN','STYLE'][Math.floor(Math.random()*4)],muralColor=['#f04c37','#f0c63b','#35c6c2','#e8e7df'][Math.floor(Math.random()*4)];
+    ac.lineWidth=22;ac.strokeStyle='#11151a';ac.strokeText(muralWord,0,0);
+    ac.fillStyle=muralColor;ac.fillText(muralWord,0,0);
     ac.restore();
     const tex=new T.CanvasTexture(artCanvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,threeRenderer.capabilities.getMaxAnisotropy());
     const mural=new T.Mesh(new T.PlaneGeometry(7.7,2.65),new T.MeshStandardMaterial({map:tex,roughness:.92,side:T.DoubleSide}));
