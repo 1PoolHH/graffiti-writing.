@@ -5355,6 +5355,39 @@
 #panel-game:not([hidden]) .game-stats,#panel-game:not([hidden]) .xp-track,#panel-game:not([hidden]) #wg-next,#panel-game:not([hidden]) .game-section-title,#panel-game:not([hidden]) .game-question,#panel-game:not([hidden]) #wg-next-question,#panel-game:not([hidden]) #wg-locker{max-width:980px;margin-left:auto;margin-right:auto}
 
 #wr-card .wr-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:10px 0 16px;text-align:left}#wr-card .wr-shop-grid .wr-unlock{min-width:0}#wr-card h2{margin:18px 0 8px;font-size:1.05rem;color:#f4d03f}
+
+/* Home menu ispirato alla schermata mobile di riferimento */
+#wr-card{width:min(560px,100%);max-height:94%;padding:14px;border-radius:20px;background:linear-gradient(155deg,#20142e,#10131d 68%);border:2px solid #a34ce8;box-shadow:0 18px 70px #000d,0 0 25px #9d38df55}
+#wr-card:has(.wr-home){width:min(620px,100%);padding:clamp(12px,3vw,20px);text-align:left;background:linear-gradient(155deg,#21142f,#10131d 70%);border-color:#b64cff}
+#wr-card .wr-home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#wr-card .wr-logo{font-size:clamp(22px,6vw,34px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;line-height:.9;color:#fff;text-shadow:3px 3px #8e2ac7}
+#wr-card .wr-logo span{color:#f4d03f}
+#wr-card .wr-wallet{background:#242d3c;border:1px solid #f4d03f;border-radius:30px;padding:8px 13px;color:#f4d03f;font-weight:900}
+#wr-card .wr-feature{width:100%;margin:0 0 14px;padding:16px;border:2px solid #d34cff;border-radius:16px;background:linear-gradient(105deg,#221b36,#151c2d 58%,#302044);color:#fff;display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:145px;box-shadow:0 5px 0 #090a10}
+#wr-card .wr-feature-copy{display:flex;flex-direction:column;gap:6px;max-width:65%}
+#wr-card .wr-feature-copy small{color:#f4d03f;font-size:10px;font-weight:1000;letter-spacing:1px}
+#wr-card .wr-feature-copy strong{font-size:clamp(26px,7vw,39px);line-height:1;color:#fff;text-shadow:3px 3px #8b35ca;font-style:italic}
+#wr-card .wr-feature-copy em{font-size:12px;color:#d9d4e4;font-style:normal}
+#wr-card .wr-feature-copy b{align-self:flex-start;background:#f4d03f;color:#151515;padding:8px 14px;border-radius:9px;font-size:13px}
+#wr-card .wr-feature-art{font-size:clamp(48px,12vw,76px);position:relative;filter:drop-shadow(0 5px 4px #000)}
+#wr-card .wr-feature-art i{position:absolute;font-size:32px;right:-7px;bottom:-6px;font-style:normal}
+#wr-card .wr-home-section{margin:8px 0 12px}
+#wr-card .wr-section-head{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;margin-bottom:8px}
+#wr-card .wr-section-head button{background:transparent!important;color:#e5a7ff!important;padding:5px!important;margin:0!important;font-size:10px!important}
+#wr-card .wr-outfits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#wr-card .wr-outfit-card{min-width:0;background:#ffffff0d;border:1px solid #ffffff27;border-radius:12px;padding:9px 5px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:11px}
+#wr-card .wr-outfit-avatar{height:56px;border-radius:8px;background:radial-gradient(circle,var(--outfit),#191722 72%);display:grid;place-items:center;font-size:32px}
+#wr-card .wr-outfit-card small{color:#f4d03f;font-weight:900}
+#wr-card .wr-generator-cta{width:100%;background:linear-gradient(90deg,#65e82f,#a7f33a)!important;color:#14200c!important;border:2px solid #14200c!important;border-radius:12px!important;font-weight:1000!important;box-shadow:0 4px 0 #111;margin:4px 0 12px!important}
+#wr-card .wr-home-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;border-top:1px solid #ffffff25;padding-top:10px}
+#wr-card .wr-home-nav button{margin:0;padding:8px 2px;background:#252537;color:#e9e4f0;border:1px solid #ffffff19;border-radius:10px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#wr-card .wr-home-nav button.active{background:#3a2450;border:1px solid #e8c52c;color:#f4d03f}
+#wr-card .wr-home-nav small{font-size:9px;font-weight:1000}
+#wr-card .wr-home-foot{display:flex;justify-content:space-between;align-items:center;color:#aeb8c9;font-size:10px;margin-top:10px}
+#wr-card .wr-home-foot button{background:#313849;color:#fff;font-size:10px;padding:6px 10px;margin:0}
+#wr-card .wr-leaderboard{display:grid;gap:8px;margin:14px 0}
+#wr-card .wr-leaderboard>div{display:flex;justify-content:space-between;padding:12px;background:#ffffff10;border-radius:10px;color:#f4d03f}
+@media(max-width:390px){#wr-card .wr-feature{min-height:125px;padding:11px}#wr-card .wr-outfit-card{font-size:9px}#wr-card .wr-outfit-avatar{height:46px}#wr-card .wr-home-nav small{font-size:8px}}
 </style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
@@ -5764,7 +5797,36 @@ function shop(){running=false;cancelAnimationFrame(raf);
  card.querySelectorAll('[data-location]').forEach(b=>b.onclick=()=>{const item=locationItems.find(x=>x.id===b.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();shop()});
  $('wr-shop-back').onclick=menu
 }
-function menu(){running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;show(`<div class="wr-big">🚇</div><h1>WRITER RUN</h1><p>Una corsa nella metropolitana: tre corsie, treni in arrivo, barriere, tunnel e monete. Completa il percorso per sbloccare attrezzatura e stili.</p><div class="wr-unlock"><strong>IL TUO RECORD</strong>Livello ${saved.level} · ${saved.coins} monete · ${saved.best} m</div><div class="wr-unlock"><strong>SBLOCCHI</strong>${saved.unlocked.length?saved.unlocked.map(i=>rewards[i][0]+' '+rewards[i][1]).join('<br>'):'Completa il primo percorso per iniziare la collezione.'}</div><button id="wr-start">▶ CORRI</button><button id="wr-shop">🛍 NEGOZIO</button><button class="secondary" id="wr-back">CHIUDI</button><p id="wr-mobile-note">Scorri per cambiare corsia, salta e scivola. Oppure usa i pulsanti.</p>`);$('wr-start').onclick=start;$('wr-shop').onclick=shop;$('wr-back').onclick=close}
+function openGenerator(){
+ close();
+ const tab=document.querySelector('[data-panel="panel-pieces"]');
+ if(tab)tab.click();
+}
+function leaderboard(){
+ const records=Array.isArray(saved.records)?saved.records:[];
+ const rows=[...records].sort((a,b)=>b-a).slice(0,5);
+ show(`<div class="wr-big">🏆</div><h1>CLASSIFICHE</h1><p>Record personali su questo dispositivo</p><div class="wr-leaderboard">${rows.length?rows.map((n,i)=>`<div><b>#${i+1}</b><span>${n.toLocaleString('it-IT')} m</span></div>`).join(''):'<p>Ancora nessun record. Entra in corsa!</p>'}</div><button class="secondary" id="wr-leader-back">← HOME</button>`);
+ $('wr-leader-back').onclick=menu;
+}
+function locationsScreen(){
+ const locations=locationItems.map(x=>{const owned=saved.locations.includes(x.id),equipped=saved.location===x.id;return `<div class="wr-unlock"><strong>${x.icon} ${x.name}</strong>${x.desc}<br><b>${x.cost?x.cost+' 🪙':'GRATUITO'}</b><br><button data-location="${x.id}" ${!owned&&saved.coins<x.cost?'disabled':''}>${equipped?'IN USO':owned?'SELEZIONA':'SBLOCCA'}</button></div>`}).join('');
+ show(`<div class="wr-big">🌆</div><h1>AMBIENTAZIONI</h1><p>Scegli dove correre. Le nuove zone si sbloccano con le monete.</p><div class="wr-shop-grid">${locations}</div><button class="secondary" id="wr-locations-back">← HOME</button>`);
+ card.querySelectorAll('[data-location]').forEach(btn=>btn.onclick=()=>{const item=locationItems.find(x=>x.id===btn.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();locationsScreen()});
+ $('wr-locations-back').onclick=menu;
+}
+function menu(){
+ running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;
+ const outfits=shopItems.map(x=>{const owned=saved.inventory.includes(x.id);return `<div class="wr-outfit-card"><div class="wr-outfit-avatar" style="--outfit:${'#'+x.shirt.toString(16).padStart(6,'0')}">${x.icon}</div><b>${x.name}</b><small>${owned?'SBLOCCATO':x.cost+' 🪙'}</small></div>`}).join('');
+ show(`<div class="wr-home">
+ <div class="wr-home-top"><div class="wr-logo">GRAFFITI <span>WRITING</span></div><div class="wr-wallet">🪙 <b>${saved.coins}</b></div></div>
+ <button class="wr-feature" id="wr-start"><span class="wr-feature-copy"><small>METRO RUN • STREET CHALLENGE</small><strong>WRITER RUN</strong><em>Corri, schiva i treni e conquista la città.</em><b>▶ GIOCA ORA</b></span><span class="wr-feature-art">🚇<i>🎨</i></span></button>
+ <div class="wr-home-section"><div class="wr-section-head"><b>OUTFIT DISPONIBILI</b><button id="wr-see-shop">VEDI NEGOZIO →</button></div><div class="wr-outfits">${outfits}</div></div>
+ <button class="wr-generator-cta" id="wr-generator">🎨 USA GLI SBLOCCHI NEL GENERATORE</button>
+ <div class="wr-home-nav"><button class="active" id="wr-nav-home">⌂<small>HOME</small></button><button id="wr-nav-shop">♜<small>NEGOZIO</small></button><button id="wr-nav-generator">▧<small>GENERATORE</small></button><button id="wr-nav-leader">🏆<small>CLASSIFICHE</small></button><button id="wr-nav-locations">🌆<small>AMBIENTAZIONI</small></button></div>
+ <div class="wr-home-foot">LIVELLO ${saved.level} · RECORD ${saved.best} m <button id="wr-exit-home">ESCI</button></div>
+ </div>`);
+ $('wr-start').onclick=start;$('wr-see-shop').onclick=shop;$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
+}
 function close(){running=false;cancelAnimationFrame(raf);game.classList.remove('wr-show')}
 window.addEventListener('error',function(ev){if(ev.message&&/threeRenderer|threeCamera|Writer Run/i.test(ev.message))console.error('Writer Run runtime:',ev.message)});let launch=$('wg-launch-run');if(launch){launch.onclick=function(){if(typeof window.openWriterRun==='function')window.openWriterRun()}}const wrOpen=$('wr-open'),wrClose=$('wr-close');if(wrOpen)wrOpen.onclick=openWriterRun;if(wrClose)wrClose.onclick=close;
 function start(){level=saved.level;lane=targetLane=1;dist=0;coins=0;score=0;speed=20+Math.min(level*1.1,10);spawn=.5;entities=[];jump=slide=invuln=runTime=shake=flash=world=near=0;lives=2;running=true;panel.style.display='none';last=performance.now();$('wr-level').textContent='LIVELLO '+level;updateHud();raf=requestAnimationFrame(loop)}
