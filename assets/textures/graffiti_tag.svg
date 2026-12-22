@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#f8ee4b"/><stop offset=".48" stop-color="#ff9d26"/><stop offset="1" stop-color="#f044c7"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="8" dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".8"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g transform="rotate(-7 450 150)" filter="url(#shadow)" font-family="Impact,Arial Black,sans-serif" font-weight="1000" font-style="italic" text-anchor="middle">
+<text x="450" y="207" font-size="190" fill="#11111a" stroke="#11111a" stroke-width="42" stroke-linejoin="round">WRITER</text>
+<text x="450" y="207" font-size="190" fill="url(#fill)" stroke="#f8f2e8" stroke-width="17" paint-order="stroke fill" stroke-linejoin="round">WRITER</text>
+<text x="450" y="207" font-size="190" fill="url(#fill)" stroke="#7b2aa8" stroke-width="5" paint-order="stroke fill" stroke-linejoin="round">WRITER</text>
+</g>
+<g fill="#f8ee4b" stroke="#14121c" stroke-width="7" stroke-linejoin="round"><path d="M92 65l15 30 33 4-24 22 7 33-31-17-29 17 6-33-24-22 34-4z"/><path d="M800 35l12 24 27 4-20 18 5 27-24-13-24 13 5-27-20-18 27-4z"/></g>
+<g fill="#f044c7" stroke="#14121c" stroke-width="6"><path d="M180 240q18 22 4 47q-17 20 4 29q26-7 19-38l-8-34z"/><path d="M688 232q20 23 2 48q-16 20 7 28q25-12 15-39l-7-36z"/></g>
+</svg>
