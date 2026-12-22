@@ -5333,7 +5333,7 @@ let W=0,H=0,dpr=1,running=false,raf=0,last=0,frameDt=1/60,level=1,lane=1,targetL
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function save(){try{localStorage.setItem('writerRunSave',JSON.stringify(saved));localStorage.setItem('graffitiRunUnlocks',JSON.stringify(saved.unlocked.map(i=>rewards[i])));localStorage.setItem('graffitiUnlockedItems',JSON.stringify(saved.unlocked.map(i=>({id:rewards[i][2],name:rewards[i][1],icon:rewards[i][0]})))) }catch(e){}}
 
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeWorld=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
 addEventListener('resize',resize);resize();
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
@@ -5551,6 +5551,18 @@ function initThree(){
   // Cars now have recognizable metro proportions and detailed side/front fittings.
     // Streetwear runner 3D originale: cappellino, tee oversize, pantaloni baggy e skate shoes.
   threePlayer=new T.Group();threeScene.add(threePlayer);
+  // Inseguitore della polizia: personaggio cartoon 3D sempre visibile dietro al writer.
+  threeCop=new T.Group();threeScene.add(threeCop);threeCop.position.set(0,0,2.65);threeCop.scale.setScalar(.88);
+  const copUniform=mat(0x263e63,.86),copDark=mat(0x17263b,.86),copSkin=mat(0xc98e69,.82),copBadge=mat(0xf1c64b,.48,.35);
+  const copBody=new T.Group();copBody.position.y=1.05;threeCop.add(copBody);
+  const copTorso=new T.Mesh(new T.BoxGeometry(.62,.72,.34),copUniform);copTorso.position.y=.12;copTorso.castShadow=true;copBody.add(copTorso);
+  const copHead=new T.Mesh(new T.SphereGeometry(.23,18,14),copSkin);copHead.position.y=.68;copHead.castShadow=true;copBody.add(copHead);
+  const copCap=new T.Mesh(new T.CylinderGeometry(.24,.24,.13,18),copDark);copCap.position.y=.88;copBody.add(copCap);
+  const copPeak=new T.Mesh(new T.BoxGeometry(.34,.045,.2),copDark);copPeak.position.set(0,.84,.18);copBody.add(copPeak);
+  const copBadgeMesh=new T.Mesh(new T.BoxGeometry(.12,.15,.035),copBadge);copBadgeMesh.position.set(-.19,.25,.19);copBody.add(copBadgeMesh);
+  const copArms=[];for(const side of [-1,1]){const arm=new T.Mesh(new T.CapsuleGeometry(.085,.38,4,8),copUniform);arm.position.set(side*.39,.05,0);arm.rotation.z=side*.16;copBody.add(arm);copArms.push(arm)}
+  const copLegs=[];for(const side of [-1,1]){const leg=new T.Mesh(new T.CapsuleGeometry(.105,.48,4,8),copDark);leg.position.set(side*.17,.42,0);threeCop.add(leg);copLegs.push(leg)}
+  threeCop.userData={body:copBody,arms:copArms,legs:copLegs};
   const skin=mat(0xc98e69,.82),shirt=mat(0xd8d2c5,.92),shirtShade=mat(0xaaa49a,.94),pants=mat(0x20252d,.94),pantsLight=mat(0x343b45,.92),shoe=mat(0x17191d,.78),sole=mat(0xe8e4d8,.82),cap=mat(0x242a31,.8),capPeak=mat(0x11161c,.82),hair=mat(0x30231d,.95);
   const sphere=(parent,x,y,z,sx,sy,sz,material)=>{const m=new T.Mesh(new T.SphereGeometry(1,20,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
   const limb=(parent,a,b,r1,r2,material)=>{const d=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),14),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m};
@@ -5652,6 +5664,8 @@ function threeDraw(){
  let laneAlpha=1-Math.exp(-frameDt*22);
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
  threePlayer.scale.y=slide>0?.82:1;
+ // Il poliziotto resta alle spalle e si avvicina gradualmente durante la corsa.
+ if(threeCop){threeCop.position.x+=(threePlayer.position.x-threeCop.position.x)*Math.min(1,frameDt*2.2);threeCop.position.z=2.65-Math.min(1.15,dist/1200*1.15);threeCop.rotation.y=Math.sin(runTime*1.8)*.045;const ct=runTime*10;threeCop.userData.legs[0].rotation.x=Math.sin(ct)*.42;threeCop.userData.legs[1].rotation.x=Math.sin(ct+Math.PI)*.42;threeCop.userData.arms[0].rotation.x=Math.sin(ct+Math.PI)*.28;threeCop.userData.arms[1].rotation.x=Math.sin(ct)*.28;}
  if(threeWorld&&threeWorld.skaterBones){
   const b=threeWorld.skaterBones;threeWorld.skaterTime+=frameDt*10;const t=threeWorld.skaterTime;
   if(b.leftUp)b.leftUp.rotation.x=Math.sin(t)*.58;
@@ -5738,7 +5752,7 @@ for(let o of entities){o.z-=dt*(.65+speed*.022);if(o.type==='coin'&&!o.taken&&o.
 if(!o.hit&&o.type!=='coin'&&o.z<.19&&o.z>.055&&Math.abs(o.lane-lane)<.43){let safe=(o.type==='barrier'&&jump>.22)||(o.type==='gate'&&slide>.18)||(o.type==='cone'&&jump>.2)||(o.type==='train'&&false);if(!safe){collide(o)}else{o.hit=true;score+=100;near=.35}}
 if(!o.hit&&o.type!=='coin'&&o.z<.29&&o.z>.19&&Math.abs(o.lane-lane)<.43)near=.15;
 }entities=entities.filter(o=>o.z>-.12&&(!o.taken||o.z>0));if(near>0)near-=dt;draw();updateHud();if(dist>=1200){finish();return}if(lives<=0)return;raf=requestAnimationFrame(loop)}
-function gameOver(){running=false;cancelAnimationFrame(raf);saved.best=Math.max(saved.best||0,Math.floor(dist));saved.coins=(saved.coins||0)+coins;save();show(`<div class="wr-big">🚧</div><h1>FINE CORSA</h1><p>La polizia ti ha raggiunto dopo il secondo urto. Sei stato arrestato: la corsa è finita.</p><div class="wr-unlock"><strong>RISULTATO</strong>${Math.floor(dist)} m · ${coins} monete · ${score} punti</div><button id="wr-retry">↻ RIPROVA</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-retry').onclick=start;$('wr-menu').onclick=menu}
+function gameOver(){running=false;cancelAnimationFrame(raf);if(threeCop)threeCop.position.z=1.35;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.coins=(saved.coins||0)+coins;save();show(`<div class="wr-big">🚧</div><h1>FINE CORSA</h1><p>La polizia ti ha raggiunto dopo il secondo urto. Sei stato arrestato: la corsa è finita.</p><div class="wr-unlock"><strong>RISULTATO</strong>${Math.floor(dist)} m · ${coins} monete · ${score} punti</div><button id="wr-retry">↻ RIPROVA</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-retry').onclick=start;$('wr-menu').onclick=menu}
 function finish(){running=false;cancelAnimationFrame(raf);saved.coins=(saved.coins||0)+coins;saved.best=Math.max(saved.best||0,Math.floor(dist));let idx=(level-1)%rewards.length,unlock=rewards[idx],newUnlock=!saved.unlocked.includes(idx);if(newUnlock)saved.unlocked.push(idx);saved.level=level+1;save();$('wr-progressbar').style.width='100%';show(`<div class="wr-big">🏁</div><h1>LIVELLO ${level} COMPLETATO!</h1><p>Hai superato la linea di arrivo. Nuovo elemento aggiunto alla tua collezione Writer Run.</p><div class="wr-big">${unlock[0]}</div><h2 style="color:#f4d03f;margin:0">${newUnlock?'NUOVO SBLOCCO!':'BONUS COMPLETAMENTO'}</h2><p><strong>${unlock[1]}</strong><br>+${coins} monete · ${score} punti</p><div class="wr-unlock"><strong>PROSSIMO PERCORSO</strong>Livello ${level+1} · velocità e traffico aumentati</div><button id="wr-next">▶ PROSSIMO LIVELLO</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-next').onclick=start;$('wr-menu').onclick=menu}
 })();
 
