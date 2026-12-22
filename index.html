@@ -5572,6 +5572,34 @@ function initThree(){
   threeWorld={limb:[],head:torso,materials:{},floor,arms,legs,torso,animTime:0};
   const characterNote=document.getElementById('wr-mobile-note');
   if(characterNote)characterNote.textContent='Streetwear 3D caricato · cappellino, maglietta larga, pantaloni baggy e scarpe da skate.';
+  // Load the selected real skater GLB. Procedural runner remains only as fallback.
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
+   const skaterLoader=new GLTFLoader();
+   skaterLoader.load('https://assets.stoicsoft.com/1designtool/3d/models/skateboarder/210760ebb5/model.glb',gltf=>{
+    const skater=gltf.scene;
+    // The source is authored in metres, +Y up, facing +Z.
+    skater.scale.setScalar(1);
+    skater.position.set(0,0,0);
+    // Hide the hand-held board for a clean running silhouette.
+    const prop=skater.getObjectByName('skateboarderprop');
+    if(prop)prop.visible=false;
+    const findBone=(...names)=>{for(const name of names){const bone=skater.getObjectByName(name);if(bone)return bone}return null};
+    const bones={
+     leftUp:findBone('mixamorigLeftUpLeg'),leftLeg:findBone('mixamorigLeftLeg'),
+     rightUp:findBone('mixamorigRightUpLeg'),rightLeg:findBone('mixamorigRightLeg'),
+     leftArm:findBone('mixamorigLeftArm'),leftFore:findBone('mixamorigLeftForeArm'),
+     rightArm:findBone('mixamorigRightArm'),rightFore:findBone('mixamorigRightForeArm'),
+     hips:findBone('mixamorigHips')
+    };
+    // Replace the blocky placeholder only after the external model is ready.
+    while(threePlayer.children.length)threePlayer.remove(threePlayer.children[0]);
+    threePlayer.add(skater);
+    threeWorld={...(threeWorld||{}),skaterBones:bones,skaterTime:0,skaterRoot:skater};
+    skater.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    const note=document.getElementById('wr-mobile-note');
+    if(note)note.textContent='Skater 3D originale caricato · cappellino, tee oversize, shorts baggy e skate shoes.';
+   },undefined,err=>console.warn('Skater GLB non disponibile; uso il personaggio di riserva.',err));
+  }).catch(err=>console.warn('GLTFLoader skater non disponibile.',err));
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
    coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
@@ -5622,7 +5650,18 @@ function threeDraw(){
  let laneAlpha=1-Math.exp(-frameDt*22);
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
  threePlayer.scale.y=slide>0?.82:1;
- if(threeWorld&&threeWorld.legs){threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.62;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.62;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.torso.rotation.z=Math.sin(t)*.035;}
+ if(threeWorld&&threeWorld.skaterBones){
+  const b=threeWorld.skaterBones;threeWorld.skaterTime+=frameDt*10;const t=threeWorld.skaterTime;
+  if(b.leftUp)b.leftUp.rotation.x=Math.sin(t)*.58;
+  if(b.rightUp)b.rightUp.rotation.x=Math.sin(t+Math.PI)*.58;
+  if(b.leftLeg)b.leftLeg.rotation.x=Math.max(0,Math.sin(t+Math.PI))*.72;
+  if(b.rightLeg)b.rightLeg.rotation.x=Math.max(0,Math.sin(t))*.72;
+  if(b.leftArm)b.leftArm.rotation.x=Math.sin(t+Math.PI)*.34;
+  if(b.rightArm)b.rightArm.rotation.x=Math.sin(t)*.34;
+  if(b.hips)b.hips.rotation.z=Math.sin(t)*.035;
+ }else if(threeWorld&&threeWorld.legs){
+  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.62;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.62;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.torso.rotation.z=Math.sin(t)*.035;
+ }
  if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
  let targetX=threePlayer.position.x*.18;
