@@ -5679,9 +5679,9 @@ function initThree(){
   makeMetroTrain(-1,0);makeMetroTrain(1,1);
   // Cars now have recognizable metro proportions and detailed side/front fittings.
     // Streetwear runner 3D originale: cappellino, tee oversize, pantaloni baggy e skate shoes.
-  threePlayer=new T.Group();threeScene.add(threePlayer);
+  threePlayer=new T.Group();threeScene.add(threePlayer);threePlayer.rotation.y=Math.PI;
   // Inseguitore della polizia: personaggio cartoon 3D sempre visibile dietro al writer.
-  threeCop=new T.Group();threeScene.add(threeCop);threeCop.position.set(0,0,2.65);threeCop.scale.setScalar(.88);
+  threeCop=new T.Group();threeScene.add(threeCop);threeCop.position.set(0,0,2.1);threeCop.rotation.y=Math.PI;threeCop.scale.setScalar(.64);
   const copUniform=mat(0x263e63,.86),copDark=mat(0x17263b,.86),copSkin=mat(0xc98e69,.82),copBadge=mat(0xf1c64b,.48,.35);
   const copBody=new T.Group();copBody.position.y=1.05;threeCop.add(copBody);
   const copTorso=new T.Mesh(new T.BoxGeometry(.62,.72,.34),copUniform);copTorso.position.y=.12;copTorso.castShadow=true;copBody.add(copTorso);
@@ -5814,7 +5814,7 @@ function threeDraw(){
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
  threePlayer.scale.y=slide>0?.82:1;threePlayer.rotation.z+=(clamp((lane-targetLane)*.18,-.16,.16)-threePlayer.rotation.z)*(1-Math.exp(-frameDt*12));threePlayer.rotation.x+=((slide>0?.12:jump>0?-.08:0)-threePlayer.rotation.x)*(1-Math.exp(-frameDt*10));
  // Il poliziotto resta alle spalle e si avvicina gradualmente durante la corsa.
- if(threeCop){threeCop.position.x+=(threePlayer.position.x-threeCop.position.x)*Math.min(1,frameDt*2.2);threeCop.position.z=2.65-Math.min(1.15,dist/1200*1.15)-(lives===1?.72:0);threeCop.rotation.y=Math.sin(runTime*1.8)*.045;threeCop.scale.y=.88+Math.sin(runTime*9)*.018;const ct=runTime*10;threeCop.userData.legs[0].rotation.x=Math.sin(ct)*.42;threeCop.userData.legs[1].rotation.x=Math.sin(ct+Math.PI)*.42;threeCop.userData.arms[0].rotation.x=Math.sin(ct+Math.PI)*.28;threeCop.userData.arms[1].rotation.x=Math.sin(ct)*.28;}
+ if(threeCop){threeCop.position.x+=(threePlayer.position.x-threeCop.position.x)*Math.min(1,frameDt*2.2);threeCop.position.z=2.1-Math.min(.65,dist/1200*.65)-(lives===1?.38:0);threeCop.rotation.y=Math.PI+Math.sin(runTime*1.8)*.045;threeCop.scale.y=.64+Math.sin(runTime*9)*.012;const ct=runTime*10;threeCop.userData.legs[0].rotation.x=Math.sin(ct)*.42;threeCop.userData.legs[1].rotation.x=Math.sin(ct+Math.PI)*.42;threeCop.userData.arms[0].rotation.x=Math.sin(ct+Math.PI)*.28;threeCop.userData.arms[1].rotation.x=Math.sin(ct)*.28;}
  if(threeCharacterMixer){threeCharacterMixer.update(frameDt)}
  else if(threeWorld&&threeWorld.skaterBones){
   const b=threeWorld.skaterBones;threeWorld.skaterTime+=frameDt*10;const t=threeWorld.skaterTime;
@@ -5826,7 +5826,7 @@ function threeDraw(){
   if(b.rightArm)b.rightArm.rotation.x=Math.sin(t)*.34;
   if(b.hips)b.hips.rotation.z=Math.sin(t)*.035;
  }else if(threeWorld&&threeWorld.legs){
-  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.62;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.62;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.torso.rotation.z=Math.sin(t)*.035;
+  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.62;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.62;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.arms[0].rotation.z=Math.sin(t+Math.PI)*.24;threeWorld.arms[1].rotation.z=Math.sin(t)*.24;threeWorld.torso.rotation.z=Math.sin(t)*.035;
  }
  if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
@@ -5978,7 +5978,7 @@ for(let o of entities){o.z-=dt*(.65+speed*.022);if(o.type==='coin'&&!o.taken&&o.
 if(!o.hit&&o.type!=='coin'&&o.z<.19&&o.z>.055&&Math.abs(o.lane-lane)<.43){let safe=(o.type==='barrier'&&jump>.22)||(o.type==='gate'&&slide>.18)||(o.type==='cone'&&jump>.2)||(o.type==='train'&&false);if(!safe){collide(o);if(!running)return}else{o.hit=true;score+=100;near=.35}}
 if(!o.hit&&o.type!=='coin'&&o.z<.29&&o.z>.19&&Math.abs(o.lane-lane)<.43)near=.15;
 }entities=entities.filter(o=>o.z>-.12&&(!o.taken||o.z>0));if(near>0)near-=dt;draw();updateHud();if(dist>=1200){finish();return}if(lives<=0)return;raf=requestAnimationFrame(loop)}
-function gameOver(){running=false;cancelAnimationFrame(raf);if(threeCop)threeCop.position.z=1.35;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.records=[...(saved.records||[]),Math.floor(dist)].sort((a,b)=>b-a).slice(0,5);saved.coins=(saved.coins||0)+coins;save();show(`<div class="wr-big">🚧</div><h1>FINE CORSA</h1><p>La polizia ti ha raggiunto dopo il secondo urto. Sei stato arrestato: la corsa è finita.</p><div class="wr-unlock"><strong>RISULTATO</strong>${Math.floor(dist)} m · ${coins} monete · ${Math.floor(score)} punti</div><button id="wr-retry">↻ RIPROVA</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-retry').onclick=start;$('wr-menu').onclick=menu}
+function gameOver(){running=false;cancelAnimationFrame(raf);if(threeCop)threeCop.position.z=.95;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.records=[...(saved.records||[]),Math.floor(dist)].sort((a,b)=>b-a).slice(0,5);saved.coins=(saved.coins||0)+coins;save();show(`<div class="wr-big">🚧</div><h1>FINE CORSA</h1><p>La polizia ti ha raggiunto dopo il secondo urto. Sei stato arrestato: la corsa è finita.</p><div class="wr-unlock"><strong>RISULTATO</strong>${Math.floor(dist)} m · ${coins} monete · ${Math.floor(score)} punti</div><button id="wr-retry">↻ RIPROVA</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-retry').onclick=start;$('wr-menu').onclick=menu}
 function finish(){running=false;cancelAnimationFrame(raf);saved.coins=(saved.coins||0)+coins;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.records=[...(saved.records||[]),Math.floor(dist)].sort((a,b)=>b-a).slice(0,5);let idx=(level-1)%rewards.length,unlock=rewards[idx],newUnlock=!saved.unlocked.includes(idx);if(newUnlock)saved.unlocked.push(idx);saved.level=level+1;save();$('wr-progressbar').style.width='100%';show(`<div class="wr-big">🏁</div><h1>LIVELLO ${level} COMPLETATO!</h1><p>Hai superato la linea di arrivo. Nuovo elemento aggiunto alla tua collezione Writer Run.</p><div class="wr-big">${unlock[0]}</div><h2 style="color:#f4d03f;margin:0">${newUnlock?'NUOVO SBLOCCO!':'BONUS COMPLETAMENTO'}</h2><p><strong>${unlock[1]}</strong><br>+${coins} monete · ${Math.floor(score)} punti</p><div class="wr-unlock"><strong>PROSSIMO PERCORSO</strong>Livello ${level+1} · velocità e traffico aumentati</div><button id="wr-next">▶ PROSSIMO LIVELLO</button><button class="secondary" id="wr-menu">MENU</button>`);$('wr-next').onclick=start;$('wr-menu').onclick=menu}
 
 // Pausa manuale e automatica quando la pagina passa in background.
