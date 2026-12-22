@@ -5861,8 +5861,10 @@ function shop(){running=false;cancelAnimationFrame(raf);
 }
 function openGenerator(){
  close();
- const tab=document.querySelector('[data-panel="panel-pieces"]');
+ const tab=document.querySelector('[data-panel="panel-game"]');
  if(tab)tab.click();
+ const locker=document.getElementById('wg-locker');
+ if(locker)requestAnimationFrame(()=>locker.scrollIntoView({behavior:'smooth',block:'center'}));
 }
 function leaderboard(){
  const records=Array.isArray(saved.records)?saved.records:[];
