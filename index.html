@@ -5314,7 +5314,8 @@
         else if(id==="can"){state.penColor="#e8ff47";state.graffiti.color1="#e8ff47";state.graffiti.scheme="";}
         else if(id==="symbol"){var sym=GRAFFITI_SYMBOLS.find(function(x){return x.id==="bolt";});if(sym)addSymbol(sym.id,sym.label);}
         else if(id==="marker"){applyGraffitiStyle("straight");}
-        else if(id==="skin"||id==="character"){toast("Sblocco personaggio disponibile nella collezione Writer Run.");}
+        else if(id==="character"){applyGraffitiStyle("burner");var characterSymbol=GRAFFITI_SYMBOLS.find(function(x){return x.id==="character";});if(characterSymbol)addSymbol(characterSymbol.id,characterSymbol.label);}
+        else if(id==="skin"){state.penColor="#8756c5";state.graffiti.color1="#8756c5";state.graffiti.scheme="";var skinScheme=GRAFFITI_SCHEMES.find(function(x){return x.id==="night";});if(skinScheme)applyGraffitiScheme(skinScheme);}
         syncAll();render();toast((item.name||"Sblocco")+" applicato al generatore");
       }
       window.addEventListener("graffiti-run-unlocks-updated",function(){wgRender();});
