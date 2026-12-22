@@ -5741,6 +5741,42 @@ function finish(){running=false;cancelAnimationFrame(raf);saved.coins=(saved.coi
 })();
 
 </script>
+<script id="writer-run-launch-guard">
+(function(){
+  function forceOpenWriterRun(event){
+    var button=event.target && event.target.closest ? event.target.closest('#wg-launch-run') : null;
+    if(!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+    var game=document.getElementById('wr-game');
+    var panel=document.getElementById('wr-panel');
+    var card=document.getElementById('wr-card');
+    if(!game || !panel || !card){
+      alert('Writer Run: elementi del gioco mancanti. Ricarica la pagina.');
+      return;
+    }
+    game.style.display='block';
+    game.classList.add('wr-show');
+    if(typeof window.openWriterRun === 'function'){
+      try { window.openWriterRun(); }
+      catch(error){
+        console.error('Avvio Writer Run fallito:',error);
+        panel.style.display='flex';
+        card.innerHTML='<h1>WRITER RUN</h1><p>Errore durante l’avvio: '+String(error && error.message || error)+'</p><button id="wr-guard-close">CHIUDI</button>';
+        var close=document.getElementById('wr-guard-close');
+        if(close) close.onclick=function(){game.classList.remove('wr-show')};
+      }
+    } else {
+      panel.style.display='flex';
+      card.innerHTML='<h1>WRITER RUN</h1><p>Il motore non si è caricato correttamente. Ricarica la pagina: il pulsante ora segnala il problema invece di non fare nulla.</p><button id="wr-guard-close">CHIUDI</button>';
+      var close=document.getElementById('wr-guard-close');
+      if(close) close.onclick=function(){game.classList.remove('wr-show')};
+    }
+  }
+  document.addEventListener('click',forceOpenWriterRun,true);
+})();
+</script>
 
   </body>
 </html>
