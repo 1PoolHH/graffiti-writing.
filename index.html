@@ -5289,7 +5289,35 @@
           if(open){var btn=document.createElement("button");btn.type="button";btn.className="btn-ghost";btn.textContent=wgData.equipped===r.id?"In uso":"Equipaggia";btn.addEventListener("click",function(){wgEquip(r);});card.appendChild(btn);}
           locker.appendChild(card);
         });
+        var runItems=[];try{var parsed=JSON.parse(localStorage.getItem("graffitiUnlockedItems")||"[]");if(Array.isArray(parsed))runItems=parsed;}catch(e){}
+        var runTitle=document.createElement("h3");runTitle.className="game-section-title";runTitle.textContent="Sblocchi Writer Run";locker.appendChild(runTitle);
+        var runIntro=document.createElement("p");runIntro.className="hint";runIntro.textContent="Oggetti ottenuti correndo e acquistati con le monete: equipaggiali per applicare il relativo stile al generatore.";locker.appendChild(runIntro);
+        if(!runItems.length){var empty=document.createElement("div");empty.className="unlock-card locked";empty.textContent="Ancora nessuno sblocco: raccogli monete e completa le corse in Writer Run.";locker.appendChild(empty);}
+        runItems.forEach(function(item){
+          var card=document.createElement("div");card.className="unlock-card";
+          var title=document.createElement("strong");title.textContent=(item.icon?item.icon+" ":"")+" "+(item.name||item.id||"Sblocco Writer Run");
+          var desc=document.createElement("small");desc.textContent=item.type==="outfit"?"Outfit acquistato nel negozio Writer Run • tema colore per il generatore": "Ricompensa Writer Run • elemento sbloccato";
+          var status=document.createElement("span");status.className="unlock-state";status.textContent="SBLOCCATO";card.appendChild(title);card.appendChild(desc);card.appendChild(status);
+          var btn=document.createElement("button");btn.type="button";btn.className="btn-ghost";btn.textContent="Usa nel generatore";
+          btn.addEventListener("click",function(){wgEquipRunItem(item);});card.appendChild(btn);locker.appendChild(card);
+        });
       }
+      function wgEquipRunItem(item){
+        var id=String(item.id||"");
+        if(item.type==="outfit"||id.indexOf("outfit_")===0){
+          var themes={outfit_crimson:{color:"#d94f3c",scheme:"fire"},outfit_ice:{color:"#55b9c9",scheme:"ocean"},outfit_purple:{color:"#8756c5",scheme:"night"}};
+          var theme=themes[id]||themes.outfit_crimson;state.penColor=theme.color;state.graffiti.color1=theme.color;state.graffiti.scheme="";
+          var scheme=GRAFFITI_SCHEMES.find(function(x){return x.id===theme.scheme;});if(scheme){state.graffiti.color1=scheme.color1;state.graffiti.color2=scheme.color2;state.graffiti.outlineColor=scheme.outlineColor;state.graffiti.innerColor=scheme.innerColor;state.graffiti.depthColor=scheme.depthColor;state.graffiti.scheme=scheme.id;}
+        }else if(id==="font"){applyGraffitiStyle("bubble");}
+        else if(id==="effect"){applyGraffitiStyle("y2k");}
+        else if(id==="style"){applyGraffitiStyle("wild");}
+        else if(id==="can"){state.penColor="#e8ff47";state.graffiti.color1="#e8ff47";state.graffiti.scheme="";}
+        else if(id==="symbol"){var sym=GRAFFITI_SYMBOLS.find(function(x){return x.id==="bolt";});if(sym)addSymbol(sym.id,sym.label);}
+        else if(id==="marker"){applyGraffitiStyle("straight");}
+        else if(id==="skin"||id==="character"){toast("Sblocco personaggio disponibile nella collezione Writer Run.");}
+        syncAll();render();toast((item.name||"Sblocco")+" applicato al generatore");
+      }
+      window.addEventListener("graffiti-run-unlocks-updated",function(){wgRender();});
       function wgApplyMode(m){
         if(m.random){var styles=["bubble","throw","wild","chrome","semiwild","burner","acid","straight"];m=Object.assign({},m,{style:styles[Math.floor(Math.random()*styles.length)],scheme:["sunset","fire","ocean","night","acid","bronx"][Math.floor(Math.random()*6)]});}
         if(m.style)applyGraffitiStyle(m.style);
@@ -5332,7 +5360,7 @@ const shopItems=[{id:'outfit_crimson',name:'Crimson Skater',icon:'🧢',cost:120
 let saved={level:1,coins:0,unlocked:[],best:0,inventory:[],equippedOutfit:'outfit_crimson'};try{saved={...saved,...JSON.parse(localStorage.getItem('writerRunSave')||'{}')};if(!Array.isArray(saved.inventory))saved.inventory=[]}catch(e){}
 let W=0,H=0,dpr=1,running=false,raf=0,last=0,frameDt=1/60,level=1,lane=1,targetLane=1,dist=0,coins=0,score=0,speed=0,spawn=0,entities=[],jump=0,slide=0,invuln=0,runTime=0,swipeStart=null,lives=2,shake=0,flash=0,world=0,near=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function save(){try{localStorage.setItem('writerRunSave',JSON.stringify(saved));localStorage.setItem('graffitiRunUnlocks',JSON.stringify(saved.unlocked.map(i=>rewards[i])));localStorage.setItem('graffitiUnlockedItems',JSON.stringify(saved.unlocked.map(i=>({id:rewards[i][2],name:rewards[i][1],icon:rewards[i][0],source:'run'})).concat(shopItems.filter(x=>saved.inventory.includes(x.id)).map(x=>({id:x.id,name:x.name,icon:x.icon,type:'outfit',source:'run'})))));localStorage.setItem('graffitiRunOutfit',saved.equippedOutfit||'outfit_crimson') }catch(e){}}
+function save(){try{localStorage.setItem('writerRunSave',JSON.stringify(saved));localStorage.setItem('graffitiRunUnlocks',JSON.stringify(saved.unlocked.map(i=>rewards[i])));localStorage.setItem('graffitiUnlockedItems',JSON.stringify(saved.unlocked.map(i=>({id:rewards[i][2],name:rewards[i][1],icon:rewards[i][0],source:'run'})).concat(shopItems.filter(x=>saved.inventory.includes(x.id)).map(x=>({id:x.id,name:x.name,icon:x.icon,type:'outfit',source:'run'})))));localStorage.setItem('graffitiRunOutfit',saved.equippedOutfit||'outfit_crimson');window.dispatchEvent(new Event('graffiti-run-unlocks-updated')) }catch(e){}}
 
 function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
 addEventListener('resize',resize);resize();
