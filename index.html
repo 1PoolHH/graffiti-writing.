@@ -5650,6 +5650,18 @@ function initThree(){
   const torso=new T.Group();torso.position.y=1.36;threePlayer.add(torso);
   sphere(torso,0,0,0,.43,.48,.27,shirt);
   sphere(torso,0,-.34,0,.47,.22,.29,shirtShade);
+  // Felpa oversize con tasca a marsupio, cordini e cappuccio.
+  box(torso,0,-.22,.252,.48,.19,.075,shirtShade);
+  box(torso,-.19,-.22,.292,.018,.12,.012,shirt);
+  box(torso,.19,-.22,.292,.018,.12,.012,shirt);
+  const drawCordMat=mat(0xe8e4d8,.8);
+  for(const x of [-.055,.055]){const cord=new T.Mesh(new T.CylinderGeometry(.012,.012,.19,8),drawCordMat);cord.position.set(x,.12,.245);cord.rotation.z=x<0?-.07:.07;torso.add(cord)}
+  sphere(torso,0,.23,-.17,.27,.25,.15,shirtShade);
+  // Zainetto compatto da skater e spallacci visibili davanti.
+  const backpackMat=mat(0x252a35,.9),strapMat=mat(0x3c4656,.85);
+  box(torso,0,-.02,-.31,.53,.58,.22,backpackMat);
+  box(torso,0,-.18,-.43,.37,.22,.035,strapMat);
+  for(const side of [-1,1])box(torso,side*.30,.02,-.015,.075,.53,.075,strapMat);
   sphere(torso,0,.53,0,.205,.22,.205,skin);
   sphere(torso,0,.70,-.015,.235,.10,.245,hair);
   sphere(torso,0,.77,0,.25,.115,.26,cap);
