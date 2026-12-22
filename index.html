@@ -5834,7 +5834,7 @@ function applyOutfit(){
    if(!o.isMesh)return;
    const source=Array.isArray(o.material)?o.material:[o.material];
    const names=(o.name+' '+source.map(m=>m&&m.name||'').join(' ')).toLowerCase();
-   const target=/hoodie|sweat|shirt|jacket|upper.?body|topwear/.test(names)?outfit.shirt:/pants|trouser|jean|short|lower.?body|bottomwear/.test(names)?outfit.pants:null;
+   const target=/hoodie|sweat|shirt|jacket|upper.?body|topwear|\\btop\\b/.test(names)?outfit.shirt:/pants|trouser|jean|short|lower.?body|bottomwear|bottoms/.test(names)?outfit.pants:null;
    if(target!==null){const cloned=source.map(m=>{const c=m.clone();if(c.color)c.color.setHex(target);return c});o.material=Array.isArray(o.material)?cloned:cloned[0]}
   })
  }
