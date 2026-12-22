@@ -5375,8 +5375,9 @@
 #wr-card .wr-section-head{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;margin-bottom:8px}
 #wr-card .wr-section-head button{background:transparent!important;color:#e5a7ff!important;padding:5px!important;margin:0!important;font-size:10px!important}
 #wr-card .wr-outfits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#wr-card .wr-outfit-card{min-width:0;background:#ffffff0d;border:1px solid #ffffff27;border-radius:12px;padding:9px 5px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:11px}
-#wr-card .wr-outfit-avatar{height:56px;border-radius:8px;background:radial-gradient(circle,var(--outfit),#191722 72%);display:grid;place-items:center;font-size:32px}
+#wr-card .wr-outfit-card{min-width:0;background:#ffffff0d;border:1px solid #ffffff27;border-radius:12px;padding:7px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#fff}
+#wr-card .wr-outfit-card:active{border-color:#f4d03f;transform:translateY(1px)}
+#wr-card .wr-outfit-avatar{display:block;width:100%;height:88px;object-fit:contain;border-radius:8px;background:#1a1725}
 #wr-card .wr-outfit-card small{color:#f4d03f;font-weight:900}
 #wr-card .wr-generator-cta{width:100%;background:linear-gradient(90deg,#65e82f,#a7f33a)!important;color:#14200c!important;border:2px solid #14200c!important;border-radius:12px!important;font-weight:1000!important;box-shadow:0 4px 0 #111;margin:4px 0 12px!important}
 #wr-card .wr-home-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;border-top:1px solid #ffffff25;padding-top:10px}
@@ -5388,7 +5389,7 @@
 #wr-card .wr-leaderboard{display:grid;gap:8px;margin:14px 0}
 #wr-card .wr-leaderboard>div{display:flex;justify-content:space-between;padding:12px;background:#ffffff10;border-radius:10px;color:#f4d03f}
 @media(max-width:390px){#wr-card .wr-feature{min-height:125px;padding:11px}#wr-card .wr-outfit-card{font-size:9px}#wr-card .wr-outfit-avatar{height:46px}#wr-card .wr-home-nav small{font-size:8px}}
-</style>
+@media(max-width:390px){#wr-card .wr-outfit-avatar{height:70px}}\n</style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
  <canvas id="wr-stage"></canvas>
@@ -5816,7 +5817,7 @@ function locationsScreen(){
 }
 function menu(){
  running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;
- const outfits=shopItems.map(x=>{const owned=saved.inventory.includes(x.id);return `<div class="wr-outfit-card"><div class="wr-outfit-avatar" style="--outfit:${'#'+x.shirt.toString(16).padStart(6,'0')}">${x.icon}</div><b>${x.name}</b><small>${owned?'SBLOCCATO':x.cost+' 🪙'}</small></div>`}).join('');
+ const outfits=shopItems.map(x=>{const owned=saved.inventory.includes(x.id);const art=x.id==='outfit_crimson'?'skater-crimson.svg':x.id==='outfit_ice'?'skater-ice.svg':'skater-purple.svg';return `<button class="wr-outfit-card" data-outfit="${x.id}"><img class="wr-outfit-avatar" src="./assets/ui/${art}" alt="Ragazzo skater con outfit ${x.name}"><b>${x.name}</b><small>${owned?'SBLOCCATO':x.cost+' 🪙'}</small></button>`}).join('');
  show(`<div class="wr-home">
  <div class="wr-home-top"><div class="wr-logo">GRAFFITI <span>WRITING</span></div><div class="wr-wallet">🪙 <b>${saved.coins}</b></div></div>
  <button class="wr-feature" id="wr-start"><span class="wr-feature-copy"><small>METRO RUN • STREET CHALLENGE</small><strong>WRITER RUN</strong><em>Corri, schiva i treni e conquista la città.</em><b>▶ GIOCA ORA</b></span><span class="wr-feature-art">🚇<i>🎨</i></span></button>
@@ -5825,7 +5826,7 @@ function menu(){
  <div class="wr-home-nav"><button class="active" id="wr-nav-home">⌂<small>HOME</small></button><button id="wr-nav-shop">♜<small>NEGOZIO</small></button><button id="wr-nav-generator">▧<small>GENERATORE</small></button><button id="wr-nav-leader">🏆<small>CLASSIFICHE</small></button><button id="wr-nav-locations">🌆<small>AMBIENTAZIONI</small></button></div>
  <div class="wr-home-foot">LIVELLO ${saved.level} · RECORD ${saved.best} m <button id="wr-exit-home">ESCI</button></div>
  </div>`);
- $('wr-start').onclick=start;$('wr-see-shop').onclick=shop;$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
+ $('wr-start').onclick=start;$('wr-see-shop').onclick=shop;card.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=shop);$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
 }
 function close(){running=false;cancelAnimationFrame(raf);game.classList.remove('wr-show')}
 window.addEventListener('error',function(ev){if(ev.message&&/threeRenderer|threeCamera|Writer Run/i.test(ev.message))console.error('Writer Run runtime:',ev.message)});let launch=$('wg-launch-run');if(launch){launch.onclick=function(){if(typeof window.openWriterRun==='function')window.openWriterRun()}}const wrOpen=$('wr-open'),wrClose=$('wr-close');if(wrOpen)wrOpen.onclick=openWriterRun;if(wrClose)wrClose.onclick=close;
