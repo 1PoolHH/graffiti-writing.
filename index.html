@@ -5543,8 +5543,9 @@ function initThree(){
    }
    for(let side of [-1,1]){const glow=new T.PointLight(variant===4?0x258cff:0xffdca2,variant===2?3:7,10,2);glow.position.set(side*2.4,5.55,0);group.add(glow)}
   }
-  // External CC0 GLB assets: real metro carriage and station entrance.
-  // Loaded asynchronously; procedural scene remains as a safe fallback if a host is unavailable.
+  // External GLB assets: real metro carriage and station entrance.
+  // Their redistribution licenses still need documentary verification before public release.
+  // Loaded asynchronously; procedural scene remains as a fallback if a host is unavailable.
   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
    const assetLoader=new GLTFLoader();
    const trainUrl='https://cdn.mint.gg/owned-artifacts/ff0415dd4daed83c82b98df130deada3e2c23ce7d24c073e9042e19297e1e922';
@@ -5557,7 +5558,7 @@ function initThree(){
      carriage.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});host.add(carriage);
      threeImportedAssets.push(carriage);
     }
-    const note=document.getElementById('wr-mobile-note');if(note)note.textContent='Modelli 3D CC0 caricati · metro reale e arredi di stazione.';
+    const note=document.getElementById('wr-mobile-note');if(note)note.textContent='Modelli 3D esterni caricati · metro e arredi di stazione.';
    },undefined,err=>console.warn('Metro GLB non disponibile; resta il treno integrato.',err));
    assetLoader.load(stationUrl,gltf=>{
     const source=gltf.scene;
