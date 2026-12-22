@@ -5424,6 +5424,7 @@ function save(){try{
  localStorage.setItem('writerRunLocation',saved.location||'metro');
  window.dispatchEvent(new Event('graffiti-run-unlocks-updated'));
 }catch(e){console.warn('Salvataggio Writer Run:',e)}}
+save();
 function hasUpgrade(id){return Array.isArray(saved.upgrades)&&saved.upgrades.includes(id)}
 
 function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeEnvironment=null,threeLocationProps=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
