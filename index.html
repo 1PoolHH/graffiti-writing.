@@ -5412,7 +5412,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function save(){try{localStorage.setItem('writerRunSave',JSON.stringify(saved));localStorage.setItem('graffitiRunUnlocks',JSON.stringify(saved.unlocked.map(i=>rewards[i])));localStorage.setItem('graffitiUnlockedItems',JSON.stringify(saved.unlocked.map(i=>({id:rewards[i][2],name:rewards[i][1],icon:rewards[i][0],source:'run'})).concat(shopItems.filter(x=>saved.inventory.includes(x.id)).map(x=>({id:x.id,name:x.name,icon:x.icon,type:'outfit',source:'run'})))));localStorage.setItem('graffitiRunOutfit',saved.equippedOutfit||'outfit_crimson');localStorage.setItem('writerRunUpgrades',JSON.stringify(saved.upgrades||[]));localStorage.setItem('writerRunLocation',saved.location||'metro');window.dispatchEvent(new Event('graffiti-run-unlocks-updated')) }catch(e){}}
 function hasUpgrade(id){return Array.isArray(saved.upgrades)&&saved.upgrades.includes(id)}
 
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeEnvironment=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeEnvironment=null,threeLocationProps=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
 addEventListener('resize',resize);resize();
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
@@ -5563,6 +5563,34 @@ function initThree(){
     }
    },undefined,err=>console.warn('Metro prop GLB non disponibile.',err));
   }).catch(err=>console.warn('GLTFLoader non disponibile; resta la scena procedurale.',err));
+  // Location-specific scenery: Neon Yard and Harbor Terminal are real scene props, not only color filters.
+  threeLocationProps={neon:new T.Group(),harbor:new T.Group()};
+  threeScene.add(threeLocationProps.neon,threeLocationProps.harbor);
+  const neonFrame=new T.MeshStandardMaterial({color:0x9c42ff,emissive:0x7020ff,emissiveIntensity:2.8,metalness:.28,roughness:.35});
+  const neonPinkFrame=new T.MeshStandardMaterial({color:0xff45b9,emissive:0xd4148b,emissiveIntensity:2.6,metalness:.2,roughness:.35});
+  for(const z of [-12,-34,-56]){
+   for(const side of [-1,1])box(threeLocationProps.neon,side*3.35,2.9,z,.12,5.7,.12,neonFrame);
+   box(threeLocationProps.neon,0,5.72,z,6.8,.13,.13,neonPinkFrame);
+   box(threeLocationProps.neon,0,5.22,z+.04,2.8,.62,.14,mat(0x17142a,.7));
+  }
+  const harborBlue=mat(0x315e78,.72,.35),harborRed=mat(0x9d4937,.78,.22),harborSteel=mat(0x9aa8ad,.42,.7),harborYellow=mat(0xe4bd4a,.55,.3);
+  for(let n=0;n<3;n++){
+   const z=-17-n*20;
+   for(const side of [-1,1]){
+    const x=side*4.75,container=n%2?harborRed:harborBlue;
+    box(threeLocationProps.harbor,x,1.05,z,1.45,2.1,7.2,container);
+    for(let rib=-3;rib<=3;rib++)box(threeLocationProps.harbor,x+side*.74,1.05,z+rib*.92,.035,1.95,.035,harborSteel);
+    box(threeLocationProps.harbor,x,2.14,z,1.5,.07,7.25,harborSteel);
+   }
+   for(const side of [-1,1]){
+    const x=side*5.55;
+    box(threeLocationProps.harbor,x,3.4,z,.15,6.8,.15,harborSteel);
+    box(threeLocationProps.harbor,x/2,6.7,z,.15,.15,5.4,harborYellow);
+    box(threeLocationProps.harbor,x,6.1,z,1.2,.12,.12,harborYellow);
+   }
+  }
+  threeLocationProps.neon.visible=saved.location==='neon_yard';
+  threeLocationProps.harbor.visible=saved.location==='harbor_terminal';
   // Distant city blocks and station signs.
   for(let i=0;i<18;i++){let z=-8-i*4.3;for(let side of [-1,1]){let h=5+(i%5)*1.5;let b=box(threeScene,side*(8.2+(i%3)*1.3),h/2,z,3.2,h,3.3,mat(i%2?0x46525b:0x39464e));for(let yy=1;yy<h-1;yy+=1.3)for(let xx=-1;xx<=1;xx++)box(threeScene,side*(8.2+(i%3)*1.3)+xx*.8,yy,z+1.68,.35,.55,.04,windowMat)}}
   // Detailed procedural 3D metro trains: rounded car bodies, glazed windows,
@@ -5802,6 +5830,7 @@ function applyLocation(){
  const loc=locationItems.find(x=>x.id===saved.location)||locationItems[0];
  if(threeScene){threeScene.background.setHex(loc.sky);threeScene.fog.color.setHex(loc.fog)}
  if(threeEnvironment){threeEnvironment.floor.color.setHex(loc.floor);threeEnvironment.wallBase.color.setHex(loc.wall);threeEnvironment.brick.color.setHex(loc.brick);threeEnvironment.platformMat.color.setHex(loc.floor);threeEnvironment.trainSurface.color.setHex(loc.brick)}
+ if(threeLocationProps){threeLocationProps.neon.visible=saved.location==='neon_yard';threeLocationProps.harbor.visible=saved.location==='harbor_terminal'}
 }
 
 function shop(){running=false;cancelAnimationFrame(raf);
