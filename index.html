@@ -5976,6 +5976,8 @@ function pauseRun(reason){
  $('wr-pause-menu').onclick=menu;
 }
 function pauseForBackground(){pauseRun('La corsa è stata sospesa perché hai lasciato la pagina. Riprendi quando sei pronto.')}
+// ESC mette in pausa anche quando si gioca da tastiera.
+addEventListener('keydown',function(e){if(e.key==='Escape'&&game.classList.contains('wr-show')){e.preventDefault();pauseRun('Pausa da tastiera. La corsa riprenderà dallo stesso punto.')}});
 $('wr-pause').addEventListener('click',function(){pauseRun('Pausa manuale. La corsa riprenderà dallo stesso punto.')});
 document.addEventListener('visibilitychange',function(){if(document.hidden)pauseForBackground()});
 })();
