@@ -5994,6 +5994,7 @@ function pauseForBackground(){pauseRun('La corsa è stata sospesa perché hai la
 addEventListener('keydown',function(e){if(e.key==='Escape'&&game.classList.contains('wr-show')){e.preventDefault();pauseRun('Pausa da tastiera. La corsa riprenderà dallo stesso punto.')}});
 $('wr-pause').addEventListener('click',function(){pauseRun('Pausa manuale. La corsa riprenderà dallo stesso punto.')});
 document.addEventListener('visibilitychange',function(){if(document.hidden)pauseForBackground()});
+ window.addEventListener('pagehide',function(){pauseForBackground()});
  window.addEventListener('blur',function(){if(game.classList.contains('wr-show'))pauseForBackground()});
 })();
 
