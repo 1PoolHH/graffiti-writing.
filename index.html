@@ -5449,7 +5449,7 @@ function initThree(){
   const muralMats=muralTextures.map(tex=>new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
   const lampMat=new T.MeshStandardMaterial({color:0xf8e8bc,emissive:0xffd88a,emissiveIntensity:2.1,roughness:.3});
   const roofMat=mat(0x202a31,.86),beamMat=mat(0x111a21,.72),pipeMat=mat(0x68757a,.35,.72);
-  const tileMat=mat(0xb9b8ad,.82),concreteMat=mat(0x62676a,.96),platformMat=mat(0x55595b,.9),neonBlue=new T.MeshStandardMaterial({color:0x20bfff,emissive:0x078bd1,emissiveIntensity:2.2}),neonPink=new T.MeshStandardMaterial({color:0xff39b7,emissive:0xc90079,emissiveIntensity:2});
+  const tileMat=mat(0xb9b8ad,.82),concreteMat=mat(0x62676a,.96),platformTileMat=mat(0x55595b,.9),neonBlue=new T.MeshStandardMaterial({color:0x20bfff,emissive:0x078bd1,emissiveIntensity:2.2}),neonPink=new T.MeshStandardMaterial({color:0xff39b7,emissive:0xc90079,emissiveIntensity:2});
   // Five distinct modular districts cycle through the route.
   for(let seg=0;seg<7;seg++){
    const variant=seg%5,group=new T.Group();group.position.z=-8-seg*11.5;threeScene.add(group);threeScroller.push(group);
@@ -5461,7 +5461,7 @@ function initThree(){
    }else if(variant===1){
     // Tiled station platform, columns and yellow platform edges.
     box(group,0,6.35,0,10.8,.3,11.8,roofMat);
-    for(let side of [-1,1]){box(group,side*3.18,2.9,0,.16,5.8,11.6,tileMat);box(group,side*3.08,.22,0,.7,.35,11.6,platformMat);box(group,side*2.72,.43,0,.12,.04,11.5,yellow);for(let z of [-4.5,0,4.5]){box(group,side*2.9,2.7,z,.48,5.2,.55,mat(0x667277,.7));box(group,side*2.9,5.25,z,.58,.12,.7,beamMat)}}
+    for(let side of [-1,1]){box(group,side*3.18,2.9,0,.16,5.8,11.6,tileMat);box(group,side*3.08,.22,0,.7,.35,11.6,platformTileMat);box(group,side*2.72,.43,0,.12,.04,11.5,yellow);for(let z of [-4.5,0,4.5]){box(group,side*2.9,2.7,z,.48,5.2,.55,mat(0x667277,.7));box(group,side*2.9,5.25,z,.58,.12,.7,beamMat)}}
     for(let z of [-4.6,0,4.6])box(group,0,6.08,z,9.8,.12,.18,lampMat);
    }else if(variant===2){
     // Open-air elevated railway with city buildings and no ceiling.
