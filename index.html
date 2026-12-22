@@ -5357,6 +5357,26 @@ function initThree(){
   const platformMat=mat(0x777b79,.94),trainSurface=mat(0x87969d,.38,.48);
   applyLocalTexture('./assets/textures/concrete_dirty.svg',platformMat,2,12,.94);
   applyLocalTexture('./assets/textures/painted_metal.svg',trainSurface,1,8,.38);
+  // Continuous station walls with large, readable street-art murals.
+  const wallBase=mat(0x45494b,.94),wallPaint=mat(0x292d30,.9);
+  for(const side of [-1,1]){
+   box(threeScene,side*5.25,2.25,-37,.32,4.5,82,wallBase);
+   for(let z=-5;z>-74;z-=13){
+    const artCanvas=document.createElement('canvas');artCanvas.width=1024;artCanvas.height=512;
+    const ac=artCanvas.getContext('2d');
+    const grad=ac.createLinearGradient(0,0,1024,512);grad.addColorStop(0,'#111820');grad.addColorStop(.55,'#26323a');grad.addColorStop(1,'#101317');
+    ac.fillStyle=grad;ac.fillRect(0,0,1024,512);
+    ac.globalAlpha=.22;for(let k=0;k<110;k++){ac.fillStyle=k%2?'#d9d4c8':'#090b0e';ac.fillRect(Math.random()*1024,Math.random()*512,Math.random()*90+8,Math.random()*3+1)}ac.globalAlpha=1;
+    ac.save();ac.translate(512,265);ac.rotate((Math.random()-.5)*.045);
+    ac.font='900 italic 150px Impact, sans-serif';ac.textAlign='center';ac.textBaseline='middle';
+    ac.lineWidth=22;ac.strokeStyle='#11151a';ac.strokeText(['WRITER','STREET','RUN','STYLE'][Math.floor(Math.random()*4)],0,0);
+    ac.fillStyle=['#f04c37','#f0c63b','#35c6c2','#e8e7df'][Math.floor(Math.random()*4)];ac.fillText(['WRITER','STREET','RUN','STYLE'][Math.floor(Math.random()*4)],0,0);
+    ac.restore();
+    const tex=new T.CanvasTexture(artCanvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,threeRenderer.capabilities.getMaxAnisotropy());
+    const mural=new T.Mesh(new T.PlaneGeometry(7.7,2.65),new T.MeshStandardMaterial({map:tex,roughness:.92,side:T.DoubleSide}));
+    mural.position.set(side*5.075,2.35,z);mural.rotation.y=side>0?-Math.PI/2:Math.PI/2;threeScene.add(mural);
+   }
+  }
   // Raised concrete station platforms with visible edge markings.
   const platformEdge=mat(0xe4c14c,.58,.12);
   for(const side of [-1,1]){
@@ -5515,7 +5535,7 @@ function initThree(){
   threeShared={
    coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
    coneMat:mat(0xe47a32),trainMat:mat(0xb8c3c6,.35,.3),glassMat:mat(0x31515c,.22,.35),
-   darkMat:mat(0x222a30),coinGeo:new T.TorusGeometry(.34,.095,10,22),
+   darkMat:mat(0x222a30),coinGeo:new T.CylinderGeometry(.28,.28,.10,32),
    bodyGeo:new T.BoxGeometry(1.15,.95,.55),topGeo:new T.BoxGeometry(1.2,.2,.65),
    trainGeo:new T.BoxGeometry(1.8,2.9,8),windowGeo:new T.BoxGeometry(1.82,.85,.1),
    coneGeo:new T.ConeGeometry(.42,.95,8)
@@ -5524,7 +5544,7 @@ function initThree(){
    let g=new T.Group();
    let body=new T.Mesh(threeShared.bodyGeo,threeShared.barrierMat);
    let top=new T.Mesh(threeShared.topGeo,threeShared.darkMat);top.position.y=1.48;
-   let coin=new T.Mesh(threeShared.coinGeo,threeShared.coinMat);coin.position.y=.95;
+   let coin=new T.Mesh(threeShared.coinGeo,threeShared.coinMat);coin.rotation.z=Math.PI/2;coin.position.y=.95;
    let train=new T.Mesh(threeShared.trainGeo,threeShared.trainMat);
    let win=new T.Mesh(threeShared.windowGeo,threeShared.glassMat);win.position.set(0,.35,4.04);
    let cone=new T.Mesh(threeShared.coneGeo,threeShared.coneMat);cone.position.y=.48;
@@ -5547,7 +5567,7 @@ function threeDraw(){
   let g=threePool[poolIndex++],m=g.userData,z=-o.z*12.5,x=(o.lane-1)*2.15;
   g.visible=true;g.position.set(x,0,z);g.rotation.set(0,0,0);
   m.body.visible=m.top.visible=m.coin.visible=m.train.visible=m.win.visible=m.cone.visible=false;m.body.position.set(0,.5,0);m.body.scale.set(1,1,1);m.top.position.set(0,1.48,0);m.top.scale.set(1,1,1);m.win.position.set(0,.35,4.04);m.coin.position.set(0,.95,0);m.cone.position.set(0,.48,0);
-  if(o.type==='coin'){m.coin.visible=true;m.coin.position.y=.95+Math.sin(runTime*7+o.z)*.12;m.coin.rotation.y=runTime*3}
+  if(o.type==='coin'){m.coin.visible=true;m.coin.position.y=.95+Math.sin(runTime*7+o.z)*.12;m.coin.rotation.x=runTime*2.6;m.coin.rotation.y=0;}
   else if(o.type==='train'){m.train.visible=true;m.win.visible=true}
   else if(o.type==='gate'){m.body.visible=true;m.top.visible=true;m.body.position.y=1.05;m.body.scale.set(1,2.1,1);m.top.position.y=2.2}
   else if(o.type==='cone'){m.cone.visible=true}
