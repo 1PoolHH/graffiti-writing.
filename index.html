@@ -5572,6 +5572,8 @@ function initThree(){
   const metroRed=mat(0xc43e31,.42,.18),metroDark=mat(0x18232a,.58,.35);
   const metroRubber=mat(0x101518,.88),metroLight=new T.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc45b,emissiveIntensity:2.5,roughness:.25});
   const metroTrim=mat(0x65747a,.3,.78);
+  const graffitiTagTexture=textureLoader.load('./assets/textures/graffiti_tag.svg');graffitiTagTexture.colorSpace=T.SRGBColorSpace;
+  const graffitiTagMaterial=new T.MeshBasicMaterial({map:graffitiTagTexture,transparent:true,side:T.DoubleSide,depthWrite:false});
   function makeMetroTrain(side,index){
    const train=new T.Group();train.position.set(side*2.15,0,-16.5-index*27);threeScene.add(train);
    const shape=new T.Shape(),w=.84,h=2.85,r=.22;
@@ -5600,7 +5602,9 @@ function initThree(){
      box(train,sideSign*.92,1.12,z,.018,.035,.82,metroTrim);
      box(train,sideSign*.92,1.12,z,.018,.035,.82,metroTrim);
     }
-    // Wheel bogies with paired dark metal wheels and suspension.
+    // Large original graffiti tag decal on both sides of each carriage.
+   const graffitiDecal=new T.Mesh(new T.PlaneGeometry(7.5,1.35),graffitiTagMaterial);graffitiDecal.position.set(sideSign*.945,1.72,-12.5);graffitiDecal.rotation.y=sideSign*Math.PI/2;train.add(graffitiDecal);
+   // Wheel bogies with paired dark metal wheels and suspension.
     for(const z of [-3.1,-21.5]){
      box(train,sideSign*.72,.48,z,.18,.38,2.25,metroDark);
      for(const dz of [-.72,.72]){
