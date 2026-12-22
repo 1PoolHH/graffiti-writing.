@@ -5889,6 +5889,18 @@ function locationsScreen(){
  card.querySelectorAll('[data-location]').forEach(btn=>btn.onclick=()=>{const item=locationItems.find(x=>x.id===btn.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();locationsScreen()});
  $('wr-locations-back').onclick=menu;
 }
+function howToPlay(){
+ running=false;cancelAnimationFrame(raf);
+ show(`<div class="wr-big">🎮</div><h1>COME SI GIOCA</h1>
+ <p><strong>CAMBIA CORSIA</strong><br>Scorri a destra o sinistra, oppure usa i pulsanti ← →.</p>
+ <p><strong>SALTA E SCIVOLA</strong><br>Scorri verso l’alto per saltare barriere e coni; verso il basso per passare sotto i cancelli.</p>
+ <p><strong>EVITA I TRENI</strong><br>I treni bloccano la corsia: spostati in una delle altre due.</p>
+ <p><strong>DUE CUORI</strong><br>Hai due possibilità. Al secondo urto la polizia ti raggiunge e la corsa termina.</p>
+ <p><strong>RACCOGLI MONETE</strong><br>Usale nello Street Shop per outfit, potenziamenti, ambientazioni e strumenti per il generatore.</p>
+ <p><strong>OBIETTIVO</strong><br>Raggiungi 1.200 metri per completare il livello e sbloccare una ricompensa.</p>
+ <button id="wr-how-back">← TORNA ALLA HOME</button><button class="secondary" id="wr-how-play">▶ GIOCA ORA</button>`);
+ $('wr-how-back').onclick=menu;$('wr-how-play').onclick=start;
+}
 function menu(){
  running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;
  const outfits=shopItems.map(x=>{const owned=saved.inventory.includes(x.id);const art=x.id==='outfit_crimson'?'skater-crimson.svg':x.id==='outfit_ice'?'skater-ice.svg':'skater-purple.svg';return `<button class="wr-outfit-card" data-outfit="${x.id}"><img class="wr-outfit-avatar" src="./assets/ui/${art}" alt="Ragazzo skater con outfit ${x.name}"><b>${x.name}</b><small>${owned?'SBLOCCATO':x.cost+' 🪙'}</small></button>`}).join('');
@@ -5897,10 +5909,11 @@ function menu(){
  <button class="wr-feature" id="wr-start"><span class="wr-feature-copy"><small>METRO RUN • STREET CHALLENGE</small><strong>WRITER RUN</strong><em>Corri, schiva i treni e conquista la città.</em><b>▶ GIOCA ORA</b></span><span class="wr-feature-art">🚇<i>🎨</i></span></button>
  <div class="wr-home-section"><div class="wr-section-head"><b>OUTFIT DISPONIBILI</b><button id="wr-see-shop">VEDI NEGOZIO →</button></div><div class="wr-outfits">${outfits}</div></div>
  <button class="wr-generator-cta" id="wr-generator">🎨 USA GLI SBLOCCHI NEL GENERATORE</button>
+ <button class="secondary" id="wr-howto" style="width:100%;margin-top:8px">❔ COME SI GIOCA</button>
  <div class="wr-home-nav"><button class="active" id="wr-nav-home">⌂<small>HOME</small></button><button id="wr-nav-shop">♜<small>NEGOZIO</small></button><button id="wr-nav-generator">▧<small>GENERATORE</small></button><button id="wr-nav-leader">🏆<small>CLASSIFICHE</small></button><button id="wr-nav-locations">🌆<small>AMBIENTAZIONI</small></button></div>
  <div class="wr-home-foot">LIVELLO ${saved.level} · RECORD ${saved.best} m <button id="wr-exit-home">ESCI</button></div>
  </div>`);
- $('wr-start').onclick=start;$('wr-see-shop').onclick=shop;card.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=shop);$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
+ $('wr-start').onclick=start;$('wr-howto').onclick=howToPlay;$('wr-see-shop').onclick=shop;card.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=shop);$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
 }
 function close(){running=false;cancelAnimationFrame(raf);game.classList.remove('wr-show')}
 window.addEventListener('error',function(ev){if(ev.message&&/threeRenderer|threeCamera|Writer Run/i.test(ev.message))console.error('Writer Run runtime:',ev.message)});let launch=$('wg-launch-run');if(launch){launch.onclick=function(){if(typeof window.openWriterRun==='function')window.openWriterRun()}}const wrOpen=$('wr-open'),wrClose=$('wr-close');if(wrOpen)wrOpen.onclick=openWriterRun;if(wrClose)wrClose.onclick=close;
