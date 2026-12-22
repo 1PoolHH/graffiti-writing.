@@ -5727,42 +5727,13 @@ function initThree(){
   threeWorld={limb:[],head:torso,materials:{shirt,pants},floor,arms,legs,torso,animTime:0};applyOutfit();
   const characterNote=document.getElementById('wr-mobile-note');
   if(characterNote)characterNote.textContent='Streetwear 3D caricato · cappellino, maglietta larga, pantaloni baggy e scarpe da skate.';
-  // Load the selected real skater GLB. Procedural runner remains only as fallback.
-  import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
-   const skaterLoader=new GLTFLoader();
-   skaterLoader.load('https://assets.stoicsoft.com/1designtool/3d/models/skateboarder/210760ebb5/model.glb',gltf=>{
-    const skater=gltf.scene;
-    // The source is authored in metres, +Y up, facing +Z.
-    skater.scale.setScalar(1);
-    skater.position.set(0,0,0);
-    // Hide the hand-held board for a clean running silhouette.
-    const prop=skater.getObjectByName('skateboarderprop');
-    if(prop)prop.visible=false;
-    const findBone=(...names)=>{for(const name of names){const bone=skater.getObjectByName(name);if(bone)return bone}return null};
-    const bones={
-     leftUp:findBone('mixamorigLeftUpLeg'),leftLeg:findBone('mixamorigLeftLeg'),
-     rightUp:findBone('mixamorigRightUpLeg'),rightLeg:findBone('mixamorigRightLeg'),
-     leftArm:findBone('mixamorigLeftArm'),leftFore:findBone('mixamorigLeftForeArm'),
-     rightArm:findBone('mixamorigRightArm'),rightFore:findBone('mixamorigRightForeArm'),
-     hips:findBone('mixamorigHips')
-    };
-    // Replace the blocky placeholder only after the external model is ready.
-    while(threePlayer.children.length)threePlayer.remove(threePlayer.children[0]);
-    threePlayer.add(skater);
-    threeWorld={...(threeWorld||{}),skaterBones:bones,skaterTime:0,skaterRoot:skater};
-    threeCharacterMixer=null;
-    if(gltf.animations&&gltf.animations.length){
-     const mixer=new T.AnimationMixer(skater);
-     const runClip=gltf.animations.find(clip=>/run|walk|locomotion/i.test(clip.name))||gltf.animations[0];
-     mixer.clipAction(runClip).play();
-     threeCharacterMixer=mixer;
-    }
-    applyOutfit();
-    skater.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-    const note=document.getElementById('wr-mobile-note');
-    if(note)note.textContent='Skater 3D originale caricato · cappellino, tee oversize, shorts baggy e skate shoes.';
-   },undefined,err=>console.warn('Skater GLB non disponibile; uso il personaggio di riserva.',err));
-  }).catch(err=>console.warn('GLTFLoader skater non disponibile.',err));
+  // Keep the fully rigged procedural streetwear skater as the primary character.
+  // The remote GLB previously replaced this animated model asynchronously and could
+  // arrive without a compatible run clip, leaving a static T-pose on mobile.
+  // A deterministic local character avoids that failure and keeps the game playable.
+  threePlayer.userData.characterSource='procedural-streetwear';
+  const characterNote=document.getElementById('wr-mobile-note');
+  if(characterNote)characterNote.textContent='Skater streetwear 3D animato · modello integrato, nessun download esterno necessario.';
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
    coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
