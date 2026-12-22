@@ -5655,6 +5655,7 @@ function initThree(){
     while(threePlayer.children.length)threePlayer.remove(threePlayer.children[0]);
     threePlayer.add(skater);
     threeWorld={...(threeWorld||{}),skaterBones:bones,skaterTime:0,skaterRoot:skater};
+    applyOutfit();
     skater.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     const note=document.getElementById('wr-mobile-note');
     if(note)note.textContent='Skater 3D originale caricato · cappellino, tee oversize, shorts baggy e skate shoes.';
@@ -5734,7 +5735,19 @@ function threeDraw(){
 }
 
 function show(html){panel.style.display='flex';card.innerHTML=html}
-function applyOutfit(){const outfit=shopItems.find(x=>x.id===saved.equippedOutfit)||shopItems[0];if(threeWorld&&threeWorld.materials){threeWorld.materials.shirt.color.setHex(outfit.shirt);threeWorld.materials.pants.color.setHex(outfit.pants)}}
+function applyOutfit(){
+ const outfit=shopItems.find(x=>x.id===saved.equippedOutfit)||shopItems[0];
+ if(threeWorld&&threeWorld.materials){threeWorld.materials.shirt.color.setHex(outfit.shirt);threeWorld.materials.pants.color.setHex(outfit.pants)}
+ if(threeWorld&&threeWorld.skaterRoot){
+  threeWorld.skaterRoot.traverse(o=>{
+   if(!o.isMesh)return;
+   const source=Array.isArray(o.material)?o.material:[o.material];
+   const names=(o.name+' '+source.map(m=>m&&m.name||'').join(' ')).toLowerCase();
+   const target=/hoodie|sweat|shirt|jacket|upper.?body|topwear/.test(names)?outfit.shirt:/pants|trouser|jean|short|lower.?body|bottomwear/.test(names)?outfit.pants:null;
+   if(target!==null){const cloned=source.map(m=>{const c=m.clone();if(c.color)c.color.setHex(target);return c});o.material=Array.isArray(o.material)?cloned:cloned[0]}
+  })
+ }
+}
 function applyLocation(){
  const loc=locationItems.find(x=>x.id===saved.location)||locationItems[0];
  if(threeScene){threeScene.background.setHex(loc.sky);threeScene.fog.color.setHex(loc.fog)}
