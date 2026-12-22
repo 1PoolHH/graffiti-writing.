@@ -5296,7 +5296,7 @@
         runItems.forEach(function(item){
           var card=document.createElement("div");card.className="unlock-card";
           var title=document.createElement("strong");title.textContent=(item.icon?item.icon+" ":"")+" "+(item.name||item.id||"Sblocco Writer Run");
-          var desc=document.createElement("small");desc.textContent=item.type==="outfit"?"Outfit acquistato nel negozio Writer Run • tema colore per il generatore": "Ricompensa Writer Run • elemento sbloccato";
+          var desc=document.createElement("small");desc.textContent=item.type==="outfit"?"Outfit acquistato nel negozio Writer Run • tema colore per il generatore":item.type==="tool"?"Strumento o stile acquistato con le monete • pronto da applicare": "Ricompensa Writer Run • elemento sbloccato";
           var status=document.createElement("span");status.className="unlock-state";status.textContent="SBLOCCATO";card.appendChild(title);card.appendChild(desc);card.appendChild(status);
           var btn=document.createElement("button");btn.type="button";btn.className="btn-ghost";btn.textContent="Usa nel generatore";
           btn.addEventListener("click",function(){wgEquipRunItem(item);});card.appendChild(btn);locker.appendChild(card);
