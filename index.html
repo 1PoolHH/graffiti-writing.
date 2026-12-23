@@ -5628,6 +5628,8 @@ function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({col
 function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
 function initThree(){
  if(threeReady||threeFailed||threeLoading)return;
+ // Mobile compatibility: avoid a WebGL startup that can leave the game black on Android browsers.
+ if(window.innerWidth<=760){threeFailed=true;threeLoading=false;canvas.style.display='block';const note=document.getElementById('wr-mobile-note');if(note)note.textContent='Modalità grafica 2D compatibile attiva su questo telefono.';return;}
  threeLoading=true;
  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{
   THREE=T;threeScene=new T.Scene();threeScene.background=new T.Color(0x9aaab0);threeScene.fog=new T.Fog(0x9aaab0,28,105);
