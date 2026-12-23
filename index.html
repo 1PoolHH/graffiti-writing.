@@ -5980,7 +5980,7 @@ function initThree(){
   if(characterNote)characterNote.textContent='Skater streetwear 3D animato · modello integrato, nessun download esterno necessario.';
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
-   coinMat:mat(0xf5c63e,.22,.78),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
+   coinMat:mat(0xf5c63e,.22,.78),bonusCoinMat:mat(0xa56bff,.2,.72),barrierMat:mat(0xe2d6c1),gateMat:mat(0xe5bd3f),
    coneMat:mat(0xe47a32),trainMat:mat(0xb8c3c6,.35,.3),glassMat:mat(0x31515c,.22,.35),
    darkMat:mat(0x222a30),coinGeo:new T.CylinderGeometry(.28,.28,.10,32),
    bodyGeo:new T.BoxGeometry(1.15,.95,.55),topGeo:new T.BoxGeometry(1.2,.2,.65),
@@ -6014,7 +6014,7 @@ function threeDraw(){
   let g=threePool[poolIndex++],m=g.userData,z=-o.z*12.5,x=(o.lane-1)*2.15;
   g.visible=true;g.position.set(x,0,z);g.rotation.set(0,0,0);
   m.body.visible=m.top.visible=m.coin.visible=m.train.visible=m.win.visible=m.cone.visible=false;m.body.position.set(0,.5,0);m.body.scale.set(1,1,1);m.top.position.set(0,1.48,0);m.top.scale.set(1,1,1);m.win.position.set(0,.35,4.04);m.coin.position.set(0,.95,0);m.cone.position.set(0,.48,0);
-  if(o.type==='coin'){m.coin.visible=true;m.coin.position.y=.95+Math.sin(runTime*7+o.z)*.12;m.coin.rotation.x=runTime*2.6;m.coin.rotation.y=0;}
+  if(o.type==='coin'){m.coin.visible=true;m.coin.material=o.bonus?threeShared.bonusCoinMat:threeShared.coinMat;m.coin.scale.setScalar(o.bonus?1.22:1);m.coin.position.y=.95+Math.sin(runTime*7+o.z)*.12;m.coin.rotation.x=runTime*2.6;m.coin.rotation.y=o.bonus?Math.sin(runTime*4)*.3:0;}
   else if(o.type==='train'){m.train.visible=true;m.win.visible=true}
   else if(o.type==='gate'){m.body.visible=true;m.top.visible=true;m.body.position.y=1.05;m.body.scale.set(1,2.1,1);m.top.position.y=2.2}
   else if(o.type==='cone'){m.cone.visible=true}
@@ -6119,7 +6119,7 @@ function howToPlay(){
  <p><strong>SALTA E SCIVOLA</strong><br>Scorri verso l’alto per saltare barriere e coni; verso il basso per passare sotto i cancelli.</p>
  <p><strong>EVITA I TRENI</strong><br>I treni bloccano la corsia: spostati in una delle altre due.</p>
  <p><strong>DUE CUORI</strong><br>Hai due possibilità. Al secondo urto la polizia ti raggiunge e la corsa termina.</p>
- <p><strong>RACCOGLI MONETE</strong><br>Usale nello Street Shop per outfit, potenziamenti, ambientazioni e strumenti per il generatore.</p><p><strong>MISSIONI DI LIVELLO</strong><br>Ogni livello propone un obiettivo: raccogli monete, schiva ostacoli o costruisci una combo. Completalo per ottenere monete bonus.</p><p><strong>QUASI PRESO</strong><br>Passa vicino a un ostacolo senza urtarlo per guadagnare punti extra.</p>
+ <p><strong>RACCOGLI MONETE</strong><br>Le monete viola valgono 5. Usale nello Street Shop per outfit, potenziamenti, ambientazioni e strumenti per il generatore.</p><p><strong>MISSIONI DI LIVELLO</strong><br>Ogni livello propone un obiettivo: raccogli monete, schiva ostacoli o costruisci una combo. Completalo per ottenere monete bonus.</p><p><strong>QUASI PRESO</strong><br>Passa vicino a un ostacolo senza urtarlo per guadagnare punti extra.</p>
  <p><strong>OBIETTIVO</strong><br>Raggiungi 1.200 metri per completare il livello e sbloccare una ricompensa.</p>
  <button id="wr-how-back">← TORNA ALLA HOME</button><button class="secondary" id="wr-how-play">▶ GIOCA ORA</button>`);
  $('wr-how-back').onclick=menu;$('wr-how-play').onclick=start;
@@ -6184,7 +6184,115 @@ if(o.type==='barrier'){ctx.fillStyle='#e2d9c6';ctx.fillRect(x,y,w,h);ctx.fillSty
 else if(o.type==='gate'){ctx.fillStyle='#252c31';ctx.fillRect(x,y,w*.13,h);ctx.fillRect(x+w*.87,y,w*.13,h);ctx.fillStyle='#e8bd45';ctx.fillRect(x,y,w,h*.16);ctx.fillStyle='#e8bd45';for(let k=0;k<5;k++)ctx.fillRect(x+k*w*.22,y+h*.2,w*.1,h*.08)}
 else{ctx.fillStyle='#e47b32';poly([{x:p.x,y:y},{x:x+w,y:p.y},{x:x,y:p.y}],'#e4772f','#f4c18a',Math.max(1,s*.02));ctx.fillStyle='#fff0d4';ctx.fillRect(x+w*.18,y+h*.58,w*.64,h*.12)}
 }
-function drawCoin(o){let p=project(o.lane-1,o.z,0.42),r=Math.max(3,p.s*.105);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(runTime*7+o.z*8)*.16);ctx.fillStyle='#f4bf35';ctx.beginPath();ctx.ellipse(0,0,r*.72,r,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a0';ctx.lineWidth=Math.max(1,r*.14);ctx.stroke();ctx.fillStyle='#fff3bd';ctx.font=`bold ${Math.max(5,r*.95)}px sans-serif`;ctx.textAlign='center';ctx.fillText('$',0,r*.34);ctx.restore()}
+function drawCoin(o){let p=project(o.lane-1,o.z,0.42),r=Math.max(3,p.s*.105);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(runTime*7+o.z*8)*.16);ctx.fillStyle=o.bonus?'#a56bff':'#f4bf35';ctx.beginPath();ctx.ellipse(0,0,r*.72,r,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=o.bonus?'#e7d5ff':'#fff0a0';ctx.lineWidth=Math.max(1,r*.14);ctx.stroke();ctx.fillStyle='#fff3bd';ctx.font=`bold ${Math.max(5,r*.95)}px sans-serif`;ctx.textAlign='center';ctx.fillText(o.bonus?'5':'ctx.restore()}
+function drawCop(){const chase=clamp(dist/1200,0,1),p=project(lane-1+.28,.78-chase*.34),u=clamp(p.s*(.0028+chase*.0005),.62,1.02),step=Math.sin(runTime*13),x=p.x,y=p.y;ctx.save();ctx.translate(x,y);ctx.scale(u,u);ctx.globalAlpha=.98;
+// Ombra e gambe animate
+ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,18,5,0,0,Math.PI*2);ctx.fill();
+line({x:-5,y:-30},{x:-8+step*5,y:-8},'#17263b',7);line({x:5,y:-30},{x:8-step*5,y:-8},'#17263b',7);
+ctx.fillStyle='#111923';ctx.beginPath();ctx.roundRect(-14+step*5,-9,12,6,2);ctx.fill();ctx.beginPath();ctx.roundRect(3-step*5,-9,12,6,2);ctx.fill();
+// Braccia e busto, giacca blu notte
+line({x:-12,y:-65},{x:-18-step*4,y:-43},'#263e63',7);line({x:12,y:-65},{x:18+step*4,y:-43},'#263e63',7);
+ctx.fillStyle='#263e63';ctx.beginPath();ctx.roundRect(-13,-70,26,41,6);ctx.fill();
+ctx.fillStyle='#385578';ctx.fillRect(-12,-66,24,3);ctx.fillStyle='#182a43';ctx.fillRect(-11,-37,22,6);ctx.fillStyle='#d9e3ed';ctx.font='900 5px Arial';ctx.textAlign='center';ctx.fillText('POLIZIA',0,-51);ctx.fillStyle='#b9c5cf';ctx.fillRect(-12,-43,24,2);
+// Spalline e cuciture
+ctx.fillStyle='#8296ad';ctx.fillRect(-13,-66,7,3);ctx.fillRect(6,-66,7,3);ctx.strokeStyle='#607a98';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-65);ctx.lineTo(0,-31);ctx.stroke();
+// cintura e tasche
+ctx.fillStyle='#101a27';ctx.fillRect(-14,-38,28,5);ctx.fillStyle='#b9c5cf';ctx.fillRect(-2,-39,4,6);ctx.fillStyle='#17202c';ctx.fillRect(-15,-39,5,9);ctx.fillRect(10,-39,5,9);
+// Radio con antenna e distintivo
+ctx.fillStyle='#101a27';ctx.fillRect(8,-63,5,11);ctx.fillRect(10,-68,2,6);ctx.fillStyle='#d5ae55';ctx.beginPath();ctx.arc(-7,-57,3,0,Math.PI*2);ctx.fill();
+// Testa vista da dietro e berretto
+ctx.fillStyle='#c98f69';ctx.beginPath();ctx.arc(0,-79,10,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#302a28';ctx.beginPath();ctx.arc(0,-83,10,Math.PI,Math.PI*2);ctx.fill();
+ctx.fillStyle='#17263b';ctx.beginPath();ctx.roundRect(-12,-87,24,6,3);ctx.fill();ctx.fillStyle='#b9c5cf';ctx.fillRect(-3,-85,6,2);
+ctx.restore();}
+function drawPlayer(){const outfit=shopItems.find(x=>x.id===saved.equippedOutfit)||shopItems[0],hoodieColor='#'+outfit.shirt.toString(16).padStart(6,'0');let p=project(lane-1,.12),baseY=H*.855,scale=clamp(W/390,.78,1.3),air=jump>0?Math.sin((.82-jump)/.82*Math.PI)*H*.16:0,sliding=slide>0,step=Math.sin(runTime*15),bob=Math.abs(Math.sin(runTime*15))*3*scale;let x=p.x,y=baseY-air-bob,unit=scale*Math.min(W*.003,1.15);ctx.save();ctx.translate(x,y);ctx.scale(unit,unit);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,7+air*.12,24,7,0,0,Math.PI*2);ctx.fill();if(sliding){ctx.rotate(-.16);ctx.fillStyle=hoodieColor;ctx.beginPath();ctx.roundRect(-22,-34,43,22,6);ctx.fill();ctx.fillStyle='#17232b';ctx.beginPath();ctx.roundRect(-13,-37,25,26,5);ctx.fill();ctx.fillStyle='#293946';ctx.fillRect(-10,-32,19,3);ctx.fillStyle='#20262b';ctx.fillRect(-22,-12,28,8);ctx.fillRect(8,-13,28,8);ctx.fillStyle='#e7c24a';ctx.fillRect(-28,-7,15,7);ctx.fillRect(23,-7,15,7);ctx.fillStyle='#c98f67';ctx.beginPath();ctx.arc(0,-40,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171d25';ctx.beginPath();ctx.arc(0,-45,11,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-46,16,4)}else{
+// running skater seen from behind: backpack and rear of cap remain visible in 2D fallback
+// animated legs
+line({x:-6,y:-29},{x:-10+step*8,y:-10},'#20252a',9);line({x:7,y:-29},{x:11-step*8,y:-10},'#20252a',9);
+line({x:-10+step*8,y:-10},{x:-18+step*11,y:-2},'#d9b45a',6);line({x:11-step*8,y:-10},{x:18-step*11,y:-2},'#d9b45a',6);
+// hoodie back
+ctx.fillStyle=hoodieColor;ctx.beginPath();ctx.roundRect(-18,-73,36,45,8);ctx.fill();ctx.fillStyle='#a9362d';ctx.beginPath();ctx.moveTo(-12,-69);ctx.lineTo(0,-61);ctx.lineTo(12,-69);ctx.lineTo(10,-53);ctx.lineTo(0,-48);ctx.lineTo(-10,-53);ctx.closePath();ctx.fill();ctx.strokeStyle='#f18a65';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-54);ctx.lineTo(0,-31);ctx.stroke();
+// backpack, straps and rear pocket
+ctx.fillStyle='#17232b';ctx.beginPath();ctx.roundRect(-15,-70,30,31,7);ctx.fill();ctx.fillStyle='#293946';ctx.fillRect(-12,-65,24,3);ctx.fillStyle='#101a21';ctx.beginPath();ctx.roundRect(-11,-54,22,11,3);ctx.fill();ctx.strokeStyle='#65717a';ctx.lineWidth=1;ctx.strokeRect(-8,-52,16,6);ctx.fillStyle='#d9b45a';ctx.fillRect(-15,-65,3,20);ctx.fillRect(12,-65,3,20);
+// arms swing behind the torso
+line({x:-15,y:-65},{x:-23-step*8,y:-43+Math.abs(step)*4},'#c98f67',7);line({x:15,y:-65},{x:23+step*8,y:-45+Math.abs(step)*4},'#c98f67',7);
+// back of head and cap: no eyes, nose or face details
+ctx.fillStyle='#c98f67';ctx.beginPath();ctx.arc(0,-84,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#30231d';ctx.beginPath();ctx.arc(0,-88,13,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#171d25';ctx.beginPath();ctx.roundRect(-14,-91,28,8,4);ctx.fill();ctx.fillStyle='#3b4650';ctx.fillRect(-5,-87,10,3);
+// shoe highlights
+ctx.fillStyle='#f2d14c';ctx.fillRect(-23,-4,12,4);ctx.fillRect(12,-4,12,4)}ctx.restore();}
+function draw(){if(threeReady){threeDraw();return}if(!threeFailed)initThree();ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake*12,(Math.random()-.5)*shake*9);ctx.clearRect(-20,-20,W+40,H+40);drawWorld();entities.slice().sort((a,b)=>b.z-a.z).forEach(o=>o.type==='coin'?drawCoin(o):drawObstacle(o));drawCop();drawPlayer();if(invuln>0){ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='#e74436';ctx.globalAlpha=flash*.25;ctx.fillRect(0,0,W,H)}ctx.restore();}
+function spawnWave(){let roll=Math.random(),z=2.85;if(roll<.24){let l=Math.floor(Math.random()*3);for(let i=0;i<6;i++)entities.push({lane:l,z:z-i*.18,type:'coin',taken:false,bonus:Math.random()<.08})}
+else if(roll<.43){let safe=Math.floor(Math.random()*3);for(let l=0;l<3;l++)if(l!==safe)entities.push({lane:l,z,type:Math.random()<.5?'barrier':'train',variant:level%2});for(let i=0;i<5;i++)entities.push({lane:safe,z:z-i*.19,type:'coin',taken:false,bonus:Math.random()<.08})}
+else{let l=Math.floor(Math.random()*3),types=['barrier','cone','gate','train'];let type=types[Math.floor(Math.random()*types.length)];entities.push({lane:l,z,type,variant:level%2});if(Math.random()<.42)for(let i=0;i<4;i++)entities.push({lane:(l+1)%3,z:z-i*.2,type:'coin',bonus:Math.random()<.08})}}
+function missionInfo(){const names=['RACCOGLI MONETE','SCHIVA OSTACOLI','RAGGIUNGI COMBO'];const value=missionType===0?coins:missionType===1?dodges:bestCombo;return {name:names[missionType],value,target:missionTarget,done:value>=missionTarget}}
+function updateHud(){$('wr-distance').textContent=Math.floor(dist);$('wr-coins').textContent=coins;$('wr-score').textContent=Math.floor(score);$('wr-progressbar').style.width=Math.min(100,dist/1200*100)+'%';let stat=$('wr-stats');let hp=stat.querySelector('#wr-lives');if(!hp){hp=document.createElement('div');hp.id='wr-lives';hp.className='wr-pill';stat.prepend(hp)}hp.innerHTML='CUORI <strong>'+('♥'.repeat(lives))+'</strong>';let nearPill=stat.querySelector('#wr-near');if(!nearPill){nearPill=document.createElement('div');nearPill.id='wr-near';nearPill.className='wr-pill';stat.appendChild(nearPill)}nearPill.textContent=near>0?'⚠️ QUASI PRESO +60':'';nearPill.style.display=near>0?'inline-flex':'none';const mission=missionInfo();$('wr-mission-name').textContent=mission.name;$('wr-mission-value').textContent=Math.min(mission.value,mission.target)+' / '+mission.target;$('wr-mission-bar').style.width=Math.min(100,mission.value/mission.target*100)+'%';$('wr-mission').style.borderColor=mission.done?'#65d69a88':'#ffffff35';let streak=stat.querySelector('#wr-combo');if(!streak){streak=document.createElement('div');streak.id='wr-combo';streak.className='wr-pill';stat.appendChild(streak)}streak.textContent=combo>0?'🔥 COMBO x'+combo:'';streak.style.display=combo>0?'inline-flex':'none';let alert=stat.querySelector('#wr-pursuit');if(!alert){alert=document.createElement('div');alert.id='wr-pursuit';alert.className='wr-pill';stat.appendChild(alert)}alert.textContent=lives===1?'🚨 POLIZIA VICINA':'';alert.style.display=lives===1?'inline-flex':'none'}
+function collide(o){if(invuln>0||o.hit)return;o.hit=true;playSfx('hit');lives--;combo=0;invuln=1.35;shake=.45;flash=.8;score=Math.max(0,score-120);if(lives<=0){gameOver();}}
+function loop(now){if(!running)return;let dt=Math.min(.035,(now-last)/1000);last=now;frameDt=dt||1/60;runTime+=dt;threeRunSpeed=speed;world+=dt*speed*.055;dist+=speed*dt*1.45;score+=dt*12;speed=Math.min(34,20+level*1.1+dist/1200*3);lane+=(targetLane-lane)*(1-Math.exp(-dt*22));if(jump>0)jump=Math.max(0,jump-dt);if(slide>0)slide=Math.max(0,slide-dt);if(invuln>0)invuln-=dt;if(shake>0)shake-=dt;if(flash>0)flash-=dt;spawn-=dt;if(spawn<=0){spawnWave();spawn=Math.max(.56,1.05-level*.025)}
+for(let o of entities){o.z-=dt*(.65+speed*.022);if(o.type==='coin'&&!o.taken&&o.z<(hasUpgrade('coin_magnet')?.38:.23)&&o.z>.04&&(hasUpgrade('coin_magnet')?Math.abs(o.lane-lane)<=1: o.lane===Math.round(lane))){o.taken=true;playSfx('coin');coins+=(o.bonus?5:1)*(hasUpgrade('double_coins')?2:1);score+=(o.bonus?200:50)*(hasUpgrade('score_boost')?2:1);near=0.25}
+if(!o.hit&&o.type!=='coin'&&o.z<.19&&o.z>.055&&Math.abs(o.lane-lane)<.43){let safe=(o.type==='barrier'&&jump>.22)||(o.type==='gate'&&slide>.18)||(o.type==='cone'&&jump>.2)||(o.type==='train'&&false);if(!safe){collide(o);if(!running)return}else{o.hit=true;playSfx('dodge');dodges++;combo=Math.min(10,combo+1);bestCombo=Math.max(bestCombo,combo);score+=100+combo*25;near=.35}}
+if(!o.hit&&o.type!=='coin'&&o.z<=.055&&o.z>-.02){o.hit=true;dodges++;if(Math.abs(o.lane-lane)<.82){near=.55;score+=60;playSfx('near')}}
+}entities=entities.filter(o=>o.z>-.12&&(!o.taken||o.z>0));if(near>0)near-=dt;draw();updateHud();if(dist>=1200){finish();return}if(lives<=0)return;raf=requestAnimationFrame(loop)}
+function gameOver(){running=false;cancelAnimationFrame(raf);const mission=missionInfo();if(threeCop)threeCop.position.z=.72;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.records=[...(saved.records||[]),Math.floor(dist)].sort((a,b)=>b-a).slice(0,5);saved.coins=(saved.coins||0)+coins;save();show(`<div class="wr-result wr-result-loss"><div class="wr-result-kicker">WRITER RUN / ARRESTO</div><div class="wr-result-icon">🚨</div><h1>FINE CORSA</h1><p>La polizia ti ha raggiunto dopo il secondo urto. La prossima volta prova a cambiare corsia prima.</p><div class="wr-result-stats"><div><small>DISTANZA</small><b>${Math.floor(dist)} <i>m</i></b></div><div><small>MONETE</small><b>🪙 ${coins}</b></div><div><small>PUNTEGGIO</small><b>${Math.floor(score).toLocaleString('it-IT')}</b></div><div><small>BEST COMBO</small><b>🔥 x${bestCombo}</b></div><div><small>OBIETTIVO</small><b>${mission.done?'COMPLETATO':'NON COMPLETATO'}</b></div><div><small>PROGRESSO</small><b>${Math.min(mission.value,mission.target)}/${mission.target}</b></div></div><button id="wr-retry">↻ RIPROVA</button><button class="secondary" id="wr-menu">TORNA AL MENU</button></div>`);$('wr-retry').onclick=start;$('wr-menu').onclick=menu}
+function finish(){running=false;cancelAnimationFrame(raf);const mission=missionInfo(),missionWon=mission.done,earnedBonus=missionWon?missionReward:0;if(missionWon)playSfx('win');saved.coins=(saved.coins||0)+coins+earnedBonus;saved.best=Math.max(saved.best||0,Math.floor(dist));saved.records=[...(saved.records||[]),Math.floor(dist)].sort((a,b)=>b-a).slice(0,5);let idx=(level-1)%rewards.length,unlock=rewards[idx],newUnlock=!saved.unlocked.includes(idx);if(newUnlock)saved.unlocked.push(idx);saved.level=level+1;save();$('wr-progressbar').style.width='100%';show(`<div class="wr-result wr-result-win"><div class="wr-result-kicker">WRITER RUN / MISSIONE COMPLETATA</div><div class="wr-result-icon">🏁</div><h1>LIVELLO ${level} COMPLETATO</h1><p>Hai superato il percorso e conquistato una nuova ricompensa.</p><div class="wr-result-reward"><span>${missionWon?'🎯':'🏁'}</span><div><small>${missionWon?'OBIETTIVO COMPLETATO':'OBIETTIVO NON COMPLETATO'}</small><b>${missionWon?mission.name+' · +'+earnedBonus+' monete':mission.name+' · '+Math.min(mission.value,mission.target)+'/'+mission.target}</b></div></div><div class="wr-result-reward"><span>${unlock[0]}</span><div><small>${newUnlock?'NUOVO SBLOCCO':'BONUS COMPLETAMENTO'}</small><b>${unlock[1]}</b></div></div><div class="wr-result-stats"><div><small>MONETE</small><b>🪙 ${coins}</b></div><div><small>PUNTEGGIO</small><b>${Math.floor(score).toLocaleString('it-IT')}</b></div><div><small>PROSSIMO</small><b>LV. ${level+1}</b></div><div><small>BEST COMBO</small><b>🔥 x${bestCombo}</b></div><div><small>MISSIONE</small><b>${missionWon?'COMPLETATA':'NON COMPLETATA'}</b></div><div><small>BONUS</small><b>🪙 ${earnedBonus}</b></div></div><button id="wr-next">▶ PROSSIMO LIVELLO</button><button class="secondary" id="wr-menu">TORNA AL MENU</button></div>`);$('wr-next').onclick=start;$('wr-menu').onclick=menu}
+
+// Pausa manuale e automatica quando la pagina passa in background.
+function pauseRun(reason){
+ if(!running)return;
+ running=false;cancelAnimationFrame(raf);
+ show('<div class="wr-result wr-result-pause"><div class="wr-result-kicker">WRITER RUN / PAUSA</div><div class="wr-result-icon">Ⅱ</div><h1>PARTITA IN PAUSA</h1><p>'+reason+'</p><button id="wr-resume">▶ RIPRENDI LA CORSA</button><button class="secondary" id="wr-pause-menu">TORNA AL MENU</button></div>');
+ $('wr-resume').onclick=function(){panel.style.display='none';running=true;last=performance.now();raf=requestAnimationFrame(loop)};
+ $('wr-pause-menu').onclick=menu;
+}
+function pauseForBackground(){pauseRun('La corsa è stata sospesa perché hai lasciato la pagina. Riprendi quando sei pronto.')}
+// ESC mette in pausa anche quando si gioca da tastiera.
+addEventListener('keydown',function(e){if(e.key==='Escape'&&game.classList.contains('wr-show')){e.preventDefault();pauseRun('Pausa da tastiera. La corsa riprenderà dallo stesso punto.')}});
+$('wr-pause').addEventListener('click',function(){pauseRun('Pausa manuale. La corsa riprenderà dallo stesso punto.' )});
+$('wr-sound').addEventListener('click',function(){soundEnabled=!soundEnabled;localStorage.setItem('wrSound',soundEnabled?'on':'off');syncSoundButton();if(soundEnabled){ensureAudio();playSfx('toggle')}});syncSoundButton();
+document.addEventListener('visibilitychange',function(){if(document.hidden)pauseForBackground()});
+ window.addEventListener('pagehide',function(){pauseForBackground()});
+ window.addEventListener('blur',function(){if(game.classList.contains('wr-show'))pauseForBackground()});
+})();
+
+</script>
+<script id="writer-run-launch-guard">
+(function(){
+  function forceOpenWriterRun(event){
+    var button=event.target && event.target.closest ? event.target.closest('#wg-launch-run') : null;
+    if(!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+    var game=document.getElementById('wr-game');
+    var panel=document.getElementById('wr-panel');
+    var card=document.getElementById('wr-card');
+    if(!game || !panel || !card){
+      alert('Writer Run: elementi del gioco mancanti. Ricarica la pagina.');
+      return;
+    }
+    game.style.display='block';
+    game.classList.add('wr-show');
+    if(typeof window.openWriterRun === 'function'){
+      try { window.openWriterRun(); }
+      catch(error){
+        console.error('Avvio Writer Run fallito:',error);
+        panel.style.display='flex';
+        card.innerHTML='<h1>WRITER RUN</h1><p>Errore durante l’avvio: '+String(error && error.message || error)+'</p><button id="wr-guard-close">CHIUDI</button>';
+        var close=document.getElementById('wr-guard-close');
+        if(close) close.onclick=function(){game.classList.remove('wr-show')};
+      }
+    } else {
+      panel.style.display='flex';
+      card.innerHTML='<h1>WRITER RUN</h1><p>Il motore non si è caricato correttamente. Ricarica la pagina: il pulsante ora segnala il problema invece di non fare nulla.</p><button id="wr-guard-close">CHIUDI</button>';
+      var close=document.getElementById('wr-guard-close');
+      if(close) close.onclick=function(){game.classList.remove('wr-show')};
+    }
+  }
+  document.addEventListener('click',forceOpenWriterRun,true);
+})();
+</script>
+
+  </body>
+</html>,0,r*.34);ctx.restore()}
 function drawCop(){const chase=clamp(dist/1200,0,1),p=project(lane-1+.28,.78-chase*.34),u=clamp(p.s*(.0028+chase*.0005),.62,1.02),step=Math.sin(runTime*13),x=p.x,y=p.y;ctx.save();ctx.translate(x,y);ctx.scale(u,u);ctx.globalAlpha=.98;
 // Ombra e gambe animate
 ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,18,5,0,0,Math.PI*2);ctx.fill();
