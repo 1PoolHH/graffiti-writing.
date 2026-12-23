@@ -5437,6 +5437,42 @@
 }
 @media(hover:hover) and (pointer:fine){.wr-control:hover{border-color:#f4d03f;background:#273347}}
 
+
+/* Shop and modal screens: layout a sezioni, schede coerenti e azioni leggibili */
+#wr-card:has(.wr-shop-screen){text-align:left;width:min(760px,100%);padding:clamp(14px,3vw,24px);background:linear-gradient(155deg,#21142f,#10131d 72%);border-color:#b64cff}
+#wr-card .wr-shop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 2px 15px;border-bottom:1px solid #ffffff24}
+#wr-card .wr-shop-head small{color:#d99aff;font-size:10px;font-weight:1000;letter-spacing:1.5px}
+#wr-card .wr-shop-head h1{margin:5px 0;font-size:clamp(27px,6vw,38px);font-style:italic;letter-spacing:-1px;color:#fff;text-shadow:3px 3px #8e2ac7}
+#wr-card .wr-shop-head p{margin:5px 0 0;font-size:12px}
+#wr-card .wr-shop-head .wr-wallet{white-space:nowrap;margin-top:3px;box-shadow:0 3px 12px #0005}
+#wr-card .wr-shop-section{padding:13px 0 4px;border-bottom:1px solid #ffffff1b}
+#wr-card .wr-shop-section h2{display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#fff;font-size:13px;letter-spacing:.7px}
+#wr-card .wr-shop-section h2 span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#a343d5;color:#fff;font-size:10px}
+#wr-card .wr-shop-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:9px;margin:0 0 10px}
+#wr-card .wr-shop-grid .wr-unlock{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:145px;padding:13px;border:1px solid #ffffff22;border-radius:14px;background:linear-gradient(145deg,#ffffff12,#ffffff06);font-size:12px;line-height:1.4}
+#wr-card .wr-shop-grid .wr-unlock strong{color:#fff;font-size:14px}
+#wr-card .wr-shop-grid .wr-unlock>b{color:#f4d03f;margin-top:auto}
+#wr-card .wr-shop-grid .wr-unlock button{width:100%;margin:4px 0 0;padding:10px 12px;border:1px solid #f4d03f66;border-radius:10px;background:linear-gradient(100deg,#f4d03f,#ffad42);color:#171717;font-size:11px;font-weight:1000}
+#wr-card .wr-shop-grid .wr-unlock button:disabled{background:#303746;color:#9da7b7;border-color:#ffffff18;opacity:1}
+#wr-card .wr-shop-back{position:sticky;bottom:0;width:100%;margin:14px 0 0;padding:12px;background:#303849;color:#fff;border:1px solid #ffffff30;box-shadow:0 -8px 18px #10131d}
+#wr-card:has(.wr-shop-screen){max-height:92%;scrollbar-gutter:stable}
+#wr-card:has(.wr-shop-screen)::-webkit-scrollbar{width:6px}
+#wr-card:has(.wr-shop-screen)::-webkit-scrollbar-thumb{background:#8e42b5;border-radius:8px}
+#wr-card:has(.wr-leaderboard),#wr-card:has(#wr-how-play),#wr-card:has(#wr-retry){text-align:left}
+#wr-card:has(.wr-leaderboard) .wr-leaderboard>div{border:1px solid #ffffff20;background:linear-gradient(100deg,#ffffff13,#ffffff06);border-radius:13px}
+#wr-card:has(#wr-retry) .wr-unlock{margin:14px 0;padding:15px;border:1px solid #f4d03f66;background:#f4d03f12;border-radius:14px}
+#wr-card:has(#wr-retry) #wr-retry{width:100%;background:linear-gradient(100deg,#f4d03f,#ffad42);box-shadow:0 4px 0 #946c12}
+#wr-card:has(#wr-retry) #wr-menu{width:100%}
+#wr-card:has(#wr-how-play) p{padding:10px 12px;margin:8px 0;border-radius:11px;background:#ffffff0b;border-left:3px solid #a34ce8;font-size:13px}
+@media(max-width:480px){
+ #wr-card:has(.wr-shop-screen){padding:12px}
+ #wr-card .wr-shop-head{gap:7px}
+ #wr-card .wr-shop-head h1{font-size:27px}
+ #wr-card .wr-shop-grid{grid-template-columns:1fr}
+ #wr-card .wr-shop-grid .wr-unlock{min-height:unset}
+ #wr-card .wr-shop-section{padding-top:10px}
+}
+
 </style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
@@ -5936,7 +5972,7 @@ function shop(){running=false;cancelAnimationFrame(raf);
  const upgrades=upgradeItems.map(x=>{const owned=hasUpgrade(x.id);return `<div class="wr-unlock"><strong>${x.icon} ${x.name}</strong>${x.desc}<br><b>${x.cost} 🪙</b><br><button data-upgrade="${x.id}" ${owned||saved.coins<x.cost?'disabled':''}>${owned?'SBLOCCATO':'ACQUISTA'}</button></div>`}).join('');
  const locations=locationItems.map(x=>{const owned=saved.locations.includes(x.id),equipped=saved.location===x.id;return `<div class="wr-unlock"><strong>${x.icon} ${x.name}</strong>${x.desc}<br><b>${x.cost?x.cost+' 🪙':'GRATUITO'}</b><br><button data-location="${x.id}" ${!owned&&saved.coins<x.cost?'disabled':''}>${equipped?'IN USO':owned?'SELEZIONA':'SBLOCCA'}</button></div>`}).join('');
  const generator=generatorItems.map(x=>{const owned=saved.generatorInventory.includes(x.id);return `<div class="wr-unlock"><strong>${x.icon} ${x.name}</strong>${x.desc}<br><b>${x.cost} 🪙</b><br><button data-generator-item="${x.id}" ${owned||saved.coins<x.cost?'disabled':''}>${owned?'SBLOCCATO':'SBLOCCA PER IL GENERATORE'}</button></div>`}).join('');
- show(`<div class="wr-big">🛍️</div><h1>STREET SHOP</h1><p>Saldo: <strong>${saved.coins} 🪙</strong></p><h2>ABBIGLIAMENTO</h2><div class="wr-shop-grid">${outfits}</div><h2>POTENZIAMENTI</h2><div class="wr-shop-grid">${upgrades}</div><h2>LUOGHI DI CORSA</h2><div class="wr-shop-grid">${locations}</div><h2>SBLOCCHI PER IL GENERATORE</h2><div class="wr-shop-grid">${generator}</div><button class="secondary" id="wr-shop-back">TORNA AL MENU</button>`);
+ show(`<div class="wr-shop-screen"><div class="wr-shop-head"><div><small>GRAFFITI WRITING / MARKET</small><h1>STREET SHOP</h1><p>Personalizza il runner e sblocca nuovi contenuti.</p></div><div class="wr-wallet">🪙 <b>${saved.coins}</b></div></div><section class="wr-shop-section"><h2><span>01</span> ABBIGLIAMENTO</h2><div class="wr-shop-grid">${outfits}</div></section><section class="wr-shop-section"><h2><span>02</span> POTENZIAMENTI</h2><div class="wr-shop-grid">${upgrades}</div></section><section class="wr-shop-section"><h2><span>03</span> AMBIENTAZIONI</h2><div class="wr-shop-grid">${locations}</div></section><section class="wr-shop-section"><h2><span>04</span> SBLOCCHI GENERATORE</h2><div class="wr-shop-grid">${generator}</div></section><button class="secondary wr-shop-back" id="wr-shop-back">← TORNA AL MENU</button></div>`);
  card.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{const item=shopItems.find(x=>x.id===b.dataset.shop);if(!item)return;if(saved.inventory.includes(item.id)){saved.equippedOutfit=item.id}else{if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.inventory.push(item.id);saved.equippedOutfit=item.id}save();applyOutfit();shop()});
  card.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{const item=upgradeItems.find(x=>x.id===b.dataset.upgrade);if(!item||hasUpgrade(item.id)||saved.coins<item.cost)return;saved.coins-=item.cost;saved.upgrades.push(item.id);save();shop()});
  card.querySelectorAll('[data-location]').forEach(b=>b.onclick=()=>{const item=locationItems.find(x=>x.id===b.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();shop()});
