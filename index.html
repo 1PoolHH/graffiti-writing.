@@ -5436,7 +5436,7 @@ function initThree(){
  threeLoading=true;
  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{
   THREE=T;threeScene=new T.Scene();threeScene.background=new T.Color(0x9aaab0);threeScene.fog=new T.Fog(0x9aaab0,28,105);
-  threeCamera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);threeCamera.position.set(0,4.1,8.4);threeCamera.lookAt(0,1.35,-7);
+  threeCamera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);threeCamera.position.set(0,4.1,7.1);threeCamera.lookAt(0,1.35,-5.5);
   threeRenderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));threeRenderer.setSize(innerWidth,innerHeight);threeRenderer.shadowMap.enabled=false;threeRenderer.outputColorSpace=T.SRGBColorSpace;threeRenderer.toneMapping=T.ACESFilmicToneMapping;threeRenderer.toneMappingExposure=1.12;
   threeRenderer.domElement.id='wr-three-stage';threeRenderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:0';game.insertBefore(threeRenderer.domElement,game.firstChild);canvas.style.display='none';threeRenderer.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();threeReady=false;threeFailed=true;threeLoading=false;try{threeRenderer.dispose()}catch(_){}if(threeRenderer&&threeRenderer.domElement.parentNode)threeRenderer.domElement.remove();threeRenderer=null;threeCharacterMixer=null;canvas.style.display='block';let note=document.getElementById('wr-mobile-note');if(note)note.textContent='La grafica 3D si è interrotta: modalità 2D di compatibilità attivata.';if(running){last=performance.now();}});let swipe3=null;threeRenderer.domElement.addEventListener('pointerdown',e=>{swipe3=[e.clientX,e.clientY];try{threeRenderer.domElement.setPointerCapture(e.pointerId)}catch(_){}});threeRenderer.domElement.addEventListener('pointerup',e=>{if(!swipe3)return;let dx=e.clientX-swipe3[0],dy=e.clientY-swipe3[1];if(Math.max(Math.abs(dx),Math.abs(dy))>17){if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else move(dy<0?'jump':'slide')}swipe3=null});threeRenderer.domElement.addEventListener('pointercancel',()=>{swipe3=null});
   threeScene.add(new T.HemisphereLight(0xdcecff,0x35302a,1.65));let sun=new T.DirectionalLight(0xffe1ad,2.0);sun.position.set(-7,13,8);threeScene.add(sun);let fillLight=new T.PointLight(0x7db9d0,18,24,2);fillLight.position.set(0,4.7,-13);threeScene.add(fillLight);
@@ -5797,14 +5797,14 @@ function threeDraw(){
   if(b.rightArm)b.rightArm.rotation.x=Math.sin(t)*.34;
   if(b.hips)b.hips.rotation.z=Math.sin(t)*.035;
  }else if(threeWorld&&threeWorld.legs){
-  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.62;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.62;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.arms[0].rotation.z=Math.sin(t+Math.PI)*.24;threeWorld.arms[1].rotation.z=Math.sin(t)*.24;threeWorld.torso.rotation.z=Math.sin(t)*.035;
+  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.82;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.82;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.arms[0].rotation.z=Math.sin(t+Math.PI)*.72;threeWorld.arms[1].rotation.z=Math.sin(t)*.72;threeWorld.torso.rotation.z=Math.sin(t)*.035;
  }
  if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
  let targetX=threePlayer.position.x*.18;
  threeCamera.position.x+=(targetX-threeCamera.position.x)*(1-Math.exp(-frameDt*7));
  threeCamera.position.y=3.9+(jump>0?.12:0);
- threeCamera.lookAt(threePlayer.position.x*.12,1.35,-7);
+ threeCamera.lookAt(threePlayer.position.x*.12,1.35,-5.5);
  threeRenderer.render(threeScene,threeCamera);
 }
 
