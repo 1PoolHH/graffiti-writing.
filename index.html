@@ -5679,9 +5679,9 @@ function initThree(){
   makeMetroTrain(-1,0);makeMetroTrain(1,1);
   // Cars now have recognizable metro proportions and detailed side/front fittings.
     // Streetwear runner 3D originale: cappellino, tee oversize, pantaloni baggy e skate shoes.
-  threePlayer=new T.Group();threeScene.add(threePlayer);threePlayer.rotation.y=Math.PI;
+  threePlayer=new T.Group();threeScene.add(threePlayer);threePlayer.rotation.y=0;
   // Inseguitore della polizia: personaggio cartoon 3D sempre visibile dietro al writer.
-  threeCop=new T.Group();threeScene.add(threeCop);threeCop.position.set(0,0,-2.6);threeCop.rotation.y=Math.PI;threeCop.scale.setScalar(.64);
+  threeCop=new T.Group();threeScene.add(threeCop);threeCop.position.set(0,0,-2.6);threeCop.rotation.y=0;threeCop.scale.setScalar(.64);
   const copUniform=mat(0x263e63,.86),copDark=mat(0x17263b,.86),copSkin=mat(0xc98e69,.82),copBadge=mat(0xf1c64b,.48,.35);
   const copBody=new T.Group();copBody.position.y=1.05;threeCop.add(copBody);
   const copTorso=new T.Mesh(new T.BoxGeometry(.62,.72,.34),copUniform);copTorso.position.y=.12;copTorso.castShadow=true;copBody.add(copTorso);
