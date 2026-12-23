@@ -5473,6 +5473,62 @@
  #wr-card .wr-shop-section{padding-top:10px}
 }
 
+
+/* Home screen art direction: hero con personaggio equipaggiato, statistiche e gerarchia */
+#wr-card:has(.wr-home){width:min(760px,100%);max-height:94%;padding:clamp(12px,2.7vw,22px);text-align:left;background:radial-gradient(ellipse at 82% 18%,#46205d 0,transparent 36%),linear-gradient(155deg,#171a29,#0c1019 78%);border:1px solid #b44be8;box-shadow:0 18px 55px #000b}
+#wr-card .wr-home-top{margin-bottom:13px}
+#wr-card .wr-logo{font-size:clamp(21px,5vw,31px);letter-spacing:-1.8px}
+#wr-card .wr-logo small{display:block;margin-top:5px;color:#b8c2d4;font-size:8px;font-style:normal;letter-spacing:2px;text-shadow:none}
+#wr-card .wr-feature{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(210px,38vw,285px);margin-bottom:10px;padding:clamp(16px,3vw,25px);border:1px solid #d45aff;border-radius:18px;background:linear-gradient(110deg,#161827 0%,#28203a 52%,#472454 100%);box-shadow:0 7px 0 #090b12,0 16px 30px #0006}
+#wr-card .wr-feature:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(135deg,transparent 0 24px,#ffffff08 25px 27px),linear-gradient(90deg,#090d18aa,transparent 70%)}
+#wr-card .wr-feature-wall{position:absolute;z-index:-1;right:4%;top:8%;display:flex;flex-direction:column;transform:rotate(-9deg);font-size:clamp(25px,7vw,60px);font-weight:1000;font-style:italic;line-height:.77;letter-spacing:-3px;color:#ffffff0b;-webkit-text-stroke:1px #ffffff18}
+#wr-card .wr-feature-wall b{color:#e44eff18;-webkit-text-stroke:1px #e44eff55}
+#wr-card .wr-feature-copy{position:relative;z-index:2;max-width:60%;gap:8px}
+#wr-card .wr-feature-copy small{font-size:9px;letter-spacing:1.4px}
+#wr-card .wr-feature-copy strong{font-size:clamp(34px,8vw,60px);line-height:.82;letter-spacing:-2px;text-shadow:3px 4px #8b35ca}
+#wr-card .wr-feature-copy em{max-width:240px;font-size:clamp(11px,2.5vw,13px);line-height:1.35}
+#wr-card .wr-feature-copy>b{margin-top:4px;padding:10px 17px;border-radius:8px;box-shadow:0 4px 0 #9c7514;font-size:12px}
+#wr-card .wr-feature-copy .wr-feature-meta{display:flex;align-items:center;gap:8px;margin-top:3px;color:#c5cada;font-size:8px}
+#wr-card .wr-feature-meta i,#wr-card .wr-home-foot i{width:4px;height:4px;border-radius:50%;background:#c9ff43}
+#wr-card .wr-feature-character{position:absolute;z-index:1;right:4%;bottom:0;width:39%;height:94%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#wr-card .wr-feature-character:before{content:"";position:absolute;bottom:7%;width:88%;height:72%;border-radius:50% 50% 8px 8px;background:radial-gradient(ellipse,#d13fff55,transparent 68%);filter:blur(8px)}
+#wr-card .wr-feature-character img{position:relative;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 9px #000b)}
+#wr-card .wr-feature-character span{position:absolute;right:0;bottom:10px;padding:5px 8px;border:1px solid #ffffff35;border-radius:6px;background:#111827d9;color:#f4d03f;font-size:8px;font-weight:1000;letter-spacing:.7px}
+#wr-card .wr-feature-hit{position:absolute;z-index:4;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#wr-card .wr-home-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 15px}
+#wr-card .wr-home-quick>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border:1px solid #ffffff1d;border-radius:11px;background:linear-gradient(145deg,#ffffff12,#ffffff06)}
+#wr-card .wr-home-quick small{color:#9faabd;font-size:8px;font-weight:1000;letter-spacing:.7px}
+#wr-card .wr-home-quick b{overflow:hidden;color:#fff;font-size:clamp(11px,2.8vw,14px);text-overflow:ellipsis;white-space:nowrap}
+#wr-card .wr-home-quick b i{color:#aab4c6;font-size:8px;font-style:normal}
+#wr-card .wr-home-section{margin:8px 0 12px}
+#wr-card .wr-section-head{font-size:12px;letter-spacing:.7px}
+#wr-card .wr-outfit-card{background:linear-gradient(145deg,#ffffff12,#ffffff05);border-color:#ffffff20}
+#wr-card .wr-outfit-avatar{height:clamp(58px,12vw,92px);background:radial-gradient(ellipse at 50% 85%,#8c3cac55,#1a1725 70%)}
+#wr-card .wr-generator-cta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 14px!important;font-size:clamp(10px,2.5vw,13px)!important;letter-spacing:.2px}
+#wr-card .wr-generator-cta span{font-size:9px;white-space:nowrap}
+#wr-card .wr-howto-cta{width:100%;margin:0 0 12px!important;border-radius:10px!important}
+#wr-card .wr-home-nav{gap:6px}
+#wr-card .wr-home-nav button{min-height:52px;background:linear-gradient(145deg,#283044,#171d2b);font-size:17px}
+#wr-card .wr-home-nav button.active{background:linear-gradient(145deg,#4c2862,#2d1d3d)}
+#wr-card .wr-home-foot{margin-top:12px;font-size:9px}
+#wr-card .wr-home-foot span{display:flex;align-items:center;gap:7px;letter-spacing:.5px}
+@media(max-width:480px){
+ #wr-card:has(.wr-home){padding:10px}
+ #wr-card .wr-feature{min-height:205px;padding:13px}
+ #wr-card .wr-feature-copy{max-width:65%;gap:7px}
+ #wr-card .wr-feature-character{right:0;width:43%;height:87%}
+ #wr-card .wr-feature-copy strong{font-size:clamp(32px,10vw,46px)}
+ #wr-card .wr-feature-copy em{font-size:10px}
+ #wr-card .wr-feature-copy .wr-feature-meta{font-size:7px}
+ #wr-card .wr-home-quick>div{padding:8px 6px}
+ #wr-card .wr-home-quick small{font-size:7px}
+ #wr-card .wr-outfit-avatar{height:68px}
+ #wr-card .wr-generator-cta{flex-direction:column;align-items:flex-start}
+ #wr-card .wr-home-nav{gap:4px}
+ #wr-card .wr-home-nav button{min-height:47px;font-size:15px}
+ #wr-card .wr-home-nav small{font-size:7px}
+}
+
 </style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
@@ -6013,14 +6069,22 @@ function howToPlay(){
 function menu(){
  running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;
  const outfits=shopItems.map(x=>{const owned=saved.inventory.includes(x.id);const art=x.id==='outfit_crimson'?'skater-crimson.svg':x.id==='outfit_ice'?'skater-ice.svg':'skater-purple.svg';return `<button class="wr-outfit-card" data-outfit="${x.id}"><img class="wr-outfit-avatar" src="./assets/ui/${art}" alt="Ragazzo skater con outfit ${x.name}"><b>${x.name}</b><small>${owned?'SBLOCCATO':x.cost+' 🪙'}</small></button>`}).join('');
+ const current=shopItems.find(x=>x.id===saved.equippedOutfit)||shopItems[0];
+ const currentArt=current.id==='outfit_crimson'?'skater-crimson.svg':current.id==='outfit_ice'?'skater-ice.svg':'skater-purple.svg';
  show(`<div class="wr-home">
- <div class="wr-home-top"><div class="wr-logo">GRAFFITI <span>WRITING</span></div><div class="wr-wallet">🪙 <b>${saved.coins}</b></div></div>
- <button class="wr-feature" id="wr-start"><span class="wr-feature-copy"><small>METRO RUN • STREET CHALLENGE</small><strong>WRITER RUN</strong><em>Corri, schiva i treni e conquista la città.</em><b>▶ GIOCA ORA</b></span><span class="wr-feature-art">🚇<i>🎨</i></span></button>
- <div class="wr-home-section"><div class="wr-section-head"><b>OUTFIT DISPONIBILI</b><button id="wr-see-shop">VEDI NEGOZIO →</button></div><div class="wr-outfits">${outfits}</div></div>
- <button class="wr-generator-cta" id="wr-generator">🎨 USA GLI SBLOCCHI NEL GENERATORE</button>
- <button class="secondary" id="wr-howto" style="width:100%;margin-top:8px">❔ COME SI GIOCA</button>
+ <div class="wr-home-top"><div class="wr-logo">GRAFFITI <span>WRITING</span><small>URBAN RUN EXPERIENCE</small></div><div class="wr-wallet">🪙 <b>${saved.coins}</b></div></div>
+ <section class="wr-feature" aria-label="Writer Run">
+  <div class="wr-feature-wall"><span>RUN</span><span>YOUR</span><b>STREET</b></div>
+  <div class="wr-feature-copy"><small>01 / METRO RUN • STREET CHALLENGE</small><strong>WRITER<br>RUN</strong><em>Corri sui binari. Schiva i treni. Lascia il segno.</em><b>▶ GIOCA ORA</b><small class="wr-feature-meta">LIVELLO ${saved.level} <i></i> RECORD ${saved.best} M</small></div>
+  <div class="wr-feature-character"><img src="./assets/ui/${currentArt}" alt="Skater con outfit ${current.name}"><span>OUTFIT IN USO</span></div>
+  <button class="wr-feature-hit" id="wr-start" aria-label="Inizia Writer Run"></button>
+ </section>
+ <div class="wr-home-quick"><div><small>PROGRESSO</small><b>LIVELLO ${saved.level}</b></div><div><small>RECORD PERSONALE</small><b>${saved.best} <i>METRI</i></b></div><div><small>AMBIENTAZIONE</small><b>${(locationItems.find(x=>x.id===saved.location)||locationItems[0]).name}</b></div></div>
+ <div class="wr-home-section"><div class="wr-section-head"><b>IL TUO STILE</b><button id="wr-see-shop">PERSONALIZZA →</button></div><div class="wr-outfits">${outfits}</div></div>
+ <button class="wr-generator-cta" id="wr-generator">🎨 APRI IL GENERATORE GRAFFITI <span>USA I TUOI SBLOCCHI →</span></button>
+ <button class="secondary wr-howto-cta" id="wr-howto">❔ COME SI GIOCA</button>
  <div class="wr-home-nav"><button class="active" id="wr-nav-home">⌂<small>HOME</small></button><button id="wr-nav-shop">♜<small>NEGOZIO</small></button><button id="wr-nav-generator">▧<small>GENERATORE</small></button><button id="wr-nav-leader">🏆<small>CLASSIFICHE</small></button><button id="wr-nav-locations">🌆<small>AMBIENTAZIONI</small></button></div>
- <div class="wr-home-foot">LIVELLO ${saved.level} · RECORD ${saved.best} m <button id="wr-exit-home">ESCI</button></div>
+ <div class="wr-home-foot"><span>GRAFFITI WRITING <i>•</i> LIVELLO ${saved.level}</span><button id="wr-exit-home">ESCI</button></div>
  </div>`);
  $('wr-start').onclick=start;$('wr-howto').onclick=howToPlay;$('wr-see-shop').onclick=shop;card.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=shop);$('wr-nav-shop').onclick=shop;$('wr-nav-generator').onclick=openGenerator;$('wr-generator').onclick=openGenerator;$('wr-nav-leader').onclick=leaderboard;$('wr-nav-locations').onclick=locationsScreen;$('wr-nav-home').onclick=menu;$('wr-exit-home').onclick=close;
 }
