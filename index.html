@@ -5691,6 +5691,31 @@ function initThree(){
   const copBadgeMesh=new T.Mesh(new T.BoxGeometry(.12,.15,.035),copBadge);copBadgeMesh.position.set(-.19,.25,.19);copBody.add(copBadgeMesh);
   const copArms=[];for(const side of [-1,1]){const arm=new T.Mesh(new T.CapsuleGeometry(.085,.38,4,8),copUniform);arm.position.set(side*.39,.05,0);arm.rotation.z=side*.16;copBody.add(arm);copArms.push(arm)}
   const copLegs=[];for(const side of [-1,1]){const leg=new T.Mesh(new T.CapsuleGeometry(.105,.48,4,8),copDark);leg.position.set(side*.17,.42,0);threeCop.add(leg);copLegs.push(leg)}
+  
+  // Dettagli posteriori ad alta definizione: la visuale di gioco mostra la schiena dell'agente.
+  const copBackNavy=mat(0x1b2d49,.72),copBackBlack=mat(0x101a27,.68),copBackBlue=mat(0x385578,.64),copBackMetal=mat(0xb9c5cf,.32,.72),copBackGold=mat(0xd5ae55,.38,.55);
+  const copPart=(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
+  copPart(copBody,new T.BoxGeometry(.48,.43,.045),copBackNavy,0,.13,-.194);
+  copPart(copBody,new T.BoxGeometry(.39,.025,.018),copBackBlue,0,.34,-.222);
+  copPart(copBody,new T.BoxGeometry(.025,.31,.018),copBackBlue,0,.12,-.223);
+  for(const side of [-1,1]){
+    copPart(copBody,new T.SphereGeometry(.13,24,16),copBackNavy,side*.29,.43,0,1.35,.72,1.05);
+    copPart(copBody,new T.BoxGeometry(.16,.055,.22),copBackBlue,side*.3,.47,-.035);
+  }
+  copPart(copBody,new T.BoxGeometry(.59,.105,.39),copBackBlack,0,-.19,0);
+  copPart(copBody,new T.BoxGeometry(.12,.115,.09),copBackMetal,0,-.19,-.205);
+  for(const side of [-1,1]){
+    copPart(copBody,new T.BoxGeometry(.12,.17,.13),copBackBlack,side*.235,-.19,-.18);
+    copPart(copBody,new T.BoxGeometry(.075,.035,.025),copBackMetal,side*.235,-.15,-.252);
+  }
+  copPart(copBody,new T.BoxGeometry(.105,.22,.07),copBackBlack,-.31,.02,-.16);
+  copPart(copBody,new T.BoxGeometry(.065,.08,.025),copBackBlue,-.31,.07,-.203);
+  copPart(copBody,new T.BoxGeometry(.095,.16,.075),copBackBlack,.31,.29,-.16);
+  copPart(copBody,new T.BoxGeometry(.045,.018,.02),copBackMetal,.31,.35,-.205);
+  copPart(copBody,new T.CylinderGeometry(.008,.008,.105,12),copBackBlack,.34,.405,-.16);
+  for(let k=0;k<3;k++)copPart(copBody,new T.SphereGeometry(.012,12,8),k===0?copBackGold:copBackMetal,.31,.29-k*.035,-.205);
+  copPart(copBody,new T.BoxGeometry(.19,.035,.025),copBackMetal,0,.89,-.235);
+  copPart(copBody,new T.SphereGeometry(.035,16,12),copBackGold,0,.89,-.253);
   threeCop.userData={body:copBody,arms:copArms,legs:copLegs};
   const skin=mat(0xc98e69,.82),shirt=mat(0xd8d2c5,.92),shirtShade=mat(0xaaa49a,.94),pants=mat(0x20252d,.94),pantsLight=mat(0x343b45,.92),shoe=mat(0x17191d,.78),sole=mat(0xe8e4d8,.82),cap=mat(0x242a31,.8),capPeak=mat(0x11161c,.82),hair=mat(0x30231d,.95);
   const sphere=(parent,x,y,z,sx,sy,sz,material)=>{const m=new T.Mesh(new T.SphereGeometry(1,20,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
