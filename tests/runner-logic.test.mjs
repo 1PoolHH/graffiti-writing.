@@ -14,7 +14,11 @@ function sourceLine(name) {
 
 const missionSource = sourceLine('missionInfo');
 const collideSource = sourceLine('collide');
-const spawnSource = sourceLine('spawnWave');
+const spawnStart = html.indexOf('function spawnWave(');
+const spawnEnd = html.indexOf('function missionInfo(', spawnStart);
+assert.notEqual(spawnStart, -1, 'missing function spawnWave');
+assert.notEqual(spawnEnd, -1, 'missing end of spawnWave');
+const spawnSource = html.slice(spawnStart, spawnEnd).trim();
 const finishSource = sourceLine('finish');
 
 test('four mission types report the correct live counter', () => {
