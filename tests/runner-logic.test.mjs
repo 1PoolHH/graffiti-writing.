@@ -18,14 +18,14 @@ const spawnSource = sourceLine('spawnWave');
 const finishSource = sourceLine('finish');
 
 test('four mission types report the correct live counter', () => {
-  const missionInfo = new Function(
+  const factory = new Function(
     'coins', 'dodges', 'bestCombo', 'bonusCoins', 'missionType', 'missionTarget',
     `${missionSource}; return missionInfo;`
   );
-  assert.deepEqual(missionInfo(8, 4, 3, 2, 0, 12)(), { name: 'RACCOGLI MONETE', value: 8, target: 12, done: false });
-  assert.deepEqual(missionInfo(8, 10, 3, 2, 1, 10)(), { name: 'SCHIVA OSTACOLI', value: 10, target: 10, done: true });
-  assert.deepEqual(missionInfo(8, 10, 5, 2, 2, 5)(), { name: 'RAGGIUNGI COMBO', value: 5, target: 5, done: true });
-  assert.deepEqual(missionInfo(8, 10, 5, 3, 3, 3)(), { name: 'TROVA MONETE VIOLA', value: 3, target: 3, done: true });
+  assert.deepEqual(factory(8, 4, 3, 2, 0, 12)(), { name: 'RACCOGLI MONETE', value: 8, target: 12, done: false });
+  assert.deepEqual(factory(8, 10, 3, 2, 1, 10)(), { name: 'SCHIVA OSTACOLI', value: 10, target: 10, done: true });
+  assert.deepEqual(factory(8, 10, 5, 2, 2, 5)(), { name: 'RAGGIUNGI COMBO', value: 5, target: 5, done: true });
+  assert.deepEqual(factory(8, 10, 5, 3, 3, 3)(), { name: 'TROVA MONETE VIOLA', value: 3, target: 3, done: true });
 });
 
 test('first collision removes one heart and starts invulnerability', () => {
@@ -35,8 +35,9 @@ test('first collision removes one heart and starts invulnerability', () => {
     collide(o);
     return {invuln,lives,combo,shake,flash,score,hit:o.hit};
   `);
-  const result = run(() => {}, () => {}, { hit: false });
-  assert.deepEqual(result, { invuln: 1.35, lives: 1, combo: 0, shake: .45, flash: .8, score: 180, hit: true });
+  assert.deepEqual(run(() => {}, () => {}, { hit: false }), {
+    invuln: 1.35, lives: 1, combo: 0, shake: .45, flash: .8, score: 180, hit: true
+  });
 });
 
 test('second collision ends the run; invulnerability blocks repeat hits', () => {
@@ -47,10 +48,12 @@ test('second collision ends the run; invulnerability blocks repeat hits', () => 
     collide(o);
     return {invuln,lives,hit:o.hit};
   `);
-  const protectedHit = run(() => {}, () => { ended = true; }, { hit: false }, 1, 2);
-  assert.deepEqual(protectedHit, { invuln: 1, lives: 2, hit: false });
-  const fatalHit = run(() => {}, () => { ended = true; }, { hit: false }, 0, 1);
-  assert.deepEqual(fatalHit, { invuln: 1.35, lives: 0, hit: true });
+  assert.deepEqual(run(() => {}, () => { ended = true; }, { hit: false }, 1, 2), {
+    invuln: 1, lives: 2, hit: false
+  });
+  assert.deepEqual(run(() => {}, () => { ended = true; }, { hit: false }, 0, 1), {
+    invuln: 1.35, lives: 0, hit: true
+  });
   assert.equal(ended, true);
 });
 
@@ -76,16 +79,21 @@ test('repeated level unlock pays the displayed 100-coin duplicate reward', () =>
   const rewards = Array.from({ length: 10 }, (_, i) => ['*', `Reward ${i}`, `reward_${i}`]);
   const run = new Function(
     'cancelAnimationFrame', 'raf', 'missionInfo', 'missionReward', 'playSfx',
-    'saved', 'coins', 'dist', 'bestCombo', 'level', 'rewards', 'save', '$', 'show', 'score',
+    'saved', 'coins', 'dist', 'bestCombo', 'level', 'rewards', 'save', '$', 'show', 'score', 'getRendered',
     `let running=true; function start(){} function menu(){}; ${finishSource}
      finish();
-     return {saved,running,progress:$('wr-progressbar').style.width,html:rendered};`
+     return {saved,running,progress:$('wr-progressbar').style.width,html:getRendered()};`
   );
   const get = id => nodes[id];
-  const result = run(() => {}, 1, () => ({ done: false, name: 'MISSIONE', value: 0, target: 3 }), 140, () => {}, saved, 10, 1200, 4, 11, rewards, () => {}, get, html => { rendered = html; }, 500);
+  const show = html => { rendered = html; };
+  const result = run(
+    () => {}, 1, () => ({ done: false, name: 'MISSIONE', value: 0, target: 3 }),
+    140, () => {}, saved, 10, 1200, 4, 11, rewards, () => {}, get, show, 500, () => rendered
+  );
   assert.equal(result.saved.coins, 160);
   assert.equal(result.saved.level, 12);
   assert.equal(result.saved.totalCoins, 10);
+  assert.equal(result.progress, '100%');
   assert.match(result.html, /RICOMPENSA GIÀ SBLOCCATA/);
   assert.match(result.html, /\+100 monete/);
 });
