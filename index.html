@@ -5972,14 +5972,14 @@ function initThree(){
   const board=new T.Group();board.position.set(0,-.17,.08);threePlayer.add(board);
   const deckMat=mat(0x242a31,.42,.48),gripMat=mat(0x11161b,.72),truckMat=mat(0xaeb8bd,.72,.68),wheelMat=mat(0xe8e4d8,.68);
   const deck=new T.Mesh(new T.BoxGeometry(.48,.085,1.12),deckMat);deck.castShadow=true;board.add(deck);
-  const grip=new T.Mesh(new T.BoxGeometry(.405,.012,.91),gripMat);grip.position.y=.049;board.add(grip);
+  const grip=new T.Mesh(new T.BoxGeometry(.405,.012,.91),gripMat);grip.position.y=.049;board.add(grip);const wheels=[];
   for(const z of [-.34,.34]){
    const truck=new T.Mesh(new T.BoxGeometry(.34,.055,.09),truckMat);truck.position.set(0,-.065,z);board.add(truck);
    for(const x of [-.235,.235]){
-    const wheel=new T.Mesh(new T.CylinderGeometry(.085,.085,.065,16),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.13,z);wheel.castShadow=true;board.add(wheel);
+    const wheel=new T.Mesh(new T.CylinderGeometry(.085,.085,.065,16),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.13,z);wheel.castShadow=true;board.add(wheel);wheels.push(wheel);
    }
   }
-  threeWorld={limb:[],head:torso,materials:{shirt,pants},floor,arms,legs,torso,board,animTime:0};applyOutfit();
+  threeWorld={limb:[],head:torso,materials:{shirt,pants},floor,arms,legs,torso,board,wheels,animTime:0};applyOutfit();
   const characterNote=document.getElementById('wr-mobile-note');
   if(characterNote)characterNote.textContent='Streetwear 3D caricato · cappellino, maglietta larga, pantaloni baggy e scarpe da skate.';
   // Keep the fully rigged procedural streetwear skater as the primary character.
@@ -6060,7 +6060,7 @@ function threeDraw(){
   threeWorld.torso.position.y=1.36+Math.abs(Math.sin(t*2))*.055;
   threeWorld.torso.rotation.z=Math.sin(t)*.045;
   threeWorld.torso.rotation.x=Math.sin(t)*.035;
-  if(threeWorld.board){threeWorld.board.rotation.x=Math.sin(t*2)*.025;threeWorld.board.rotation.z=Math.sin(t)*.035;}
+  if(threeWorld.board){threeWorld.board.rotation.x=Math.sin(t*2)*.025;threeWorld.board.rotation.z=Math.sin(t)*.035;}if(threeWorld.wheels)for(const wheel of threeWorld.wheels)wheel.rotation.y+=frameDt*(8+speed*.7);
  }
  if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
@@ -6230,7 +6230,7 @@ line({x:-15,y:-65},{x:-23-step*8,y:-43+Math.abs(step)*4},'#c98f67',7);line({x:15
 // back of head and cap: no eyes, nose or face details
 ctx.fillStyle='#c98f67';ctx.beginPath();ctx.arc(0,-84,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#30231d';ctx.beginPath();ctx.arc(0,-88,13,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#171d25';ctx.beginPath();ctx.roundRect(-14,-91,28,8,4);ctx.fill();ctx.fillStyle='#3b4650';ctx.fillRect(-5,-87,10,3);
 // shoe highlights
-ctx.fillStyle='#f2d14c';ctx.fillRect(-23,-4,12,4);ctx.fillRect(12,-4,12,4)}ctx.restore();}
+ctx.fillStyle='#f2d14c';ctx.fillRect(-23,-4,12,4);ctx.fillRect(12,-4,12,4);ctx.fillStyle='#242a31';ctx.beginPath();ctx.roundRect(-23,1,46,4,2);ctx.fill();ctx.fillStyle='#e8e4d8';for(const wx of [-17,17]){ctx.beginPath();ctx.arc(wx,7,3,0,Math.PI*2);ctx.fill()}}ctx.restore();}
 function draw(){if(threeReady){threeDraw();return}if(!threeFailed)initThree();ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake*12,(Math.random()-.5)*shake*9);ctx.clearRect(-20,-20,W+40,H+40);drawWorld();entities.slice().sort((a,b)=>b.z-a.z).forEach(o=>o.type==='coin'?drawCoin(o):drawObstacle(o));drawCop();drawPlayer();if(invuln>0){ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='#e74436';ctx.globalAlpha=flash*.25;ctx.fillRect(0,0,W,H)}ctx.restore();}
 function spawnWave(){let roll=Math.random(),z=2.85;if(roll<.24){let l=Math.floor(Math.random()*3);for(let i=0;i<6;i++)entities.push({lane:l,z:z-i*.18,type:'coin',taken:false,bonus:Math.random()<.08})}
 else if(roll<.43){let safe=Math.floor(Math.random()*3);for(let l=0;l<3;l++)if(l!==safe)entities.push({lane:l,z,type:Math.random()<.5?'barrier':'train',variant:level%2});for(let i=0;i<5;i++)entities.push({lane:safe,z:z-i*.19,type:'coin',taken:false,bonus:Math.random()<.08})}
