@@ -79,9 +79,7 @@ test('repeated level unlock pays the displayed 100-coin duplicate reward', () =>
     'saved', 'coins', 'dist', 'bestCombo', 'level', 'rewards', 'save', '$', 'show', 'score',
     `let running=true; function start(){} function menu(){}; ${finishSource}
      finish();
-     return {saved,running,progress:nodesProgress(),html:rendered};
-     function nodesProgress(){return progressElement.style.width;}
-     function progressElement(){return $('wr-progressbar');}`
+     return {saved,running,progress:$('wr-progressbar').style.width,html:rendered};`
   );
   const get = id => nodes[id];
   const result = run(() => {}, 1, () => ({ done: false, name: 'MISSIONE', value: 0, target: 3 }), 140, () => {}, saved, 10, 1200, 4, 11, rewards, () => {}, get, html => { rendered = html; }, 500);
