@@ -5724,7 +5724,18 @@ function initThree(){
   // Wide trousers, separate swinging legs and chunky skate shoes with white foxing.
   const legs=[];
   for(const side of [-1,1]){const pivot=new T.Group();pivot.position.set(side*.22,.91,0);threePlayer.add(pivot);sphere(pivot,0,-.25,0,.235,.39,.245,pants);sphere(pivot,side*.025,-.53,.015,.20,.24,.22,pantsLight);limb(pivot,new T.Vector3(0,-.48,0),new T.Vector3(0,-.82,.02),.17,.145,pants);const foot=new T.Group();foot.position.set(0,-.91,.16);pivot.add(foot);sphere(foot,0,0,.02,.17,.105,.31,shoe);sphere(foot,0,-.065,.045,.18,.045,.32,sole);sphere(foot,0,.055,.18,.12,.018,.11,sole);legs.push(pivot)}
-  threeWorld={limb:[],head:torso,materials:{shirt,pants},floor,arms,legs,torso,animTime:0};applyOutfit();
+  // Skateboard originale sotto i piedi: deck, grip, truck e quattro ruote.
+  const board=new T.Group();board.position.set(0,-.17,.08);threePlayer.add(board);
+  const deckMat=mat(0x242a31,.42,.48),gripMat=mat(0x11161b,.72),truckMat=mat(0xaeb8bd,.72,.68),wheelMat=mat(0xe8e4d8,.68);
+  const deck=new T.Mesh(new T.BoxGeometry(.48,.085,1.12),deckMat);deck.castShadow=true;board.add(deck);
+  const grip=new T.Mesh(new T.BoxGeometry(.405,.012,.91),gripMat);grip.position.y=.049;board.add(grip);
+  for(const z of [-.34,.34]){
+   const truck=new T.Mesh(new T.BoxGeometry(.34,.055,.09),truckMat);truck.position.set(0,-.065,z);board.add(truck);
+   for(const x of [-.235,.235]){
+    const wheel=new T.Mesh(new T.CylinderGeometry(.085,.085,.065,16),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.13,z);wheel.castShadow=true;board.add(wheel);
+   }
+  }
+  threeWorld={limb:[],head:torso,materials:{shirt,pants},floor,arms,legs,torso,board,animTime:0};applyOutfit();
   const characterNote=document.getElementById('wr-mobile-note');
   if(characterNote)characterNote.textContent='Streetwear 3D caricato · cappellino, maglietta larga, pantaloni baggy e scarpe da skate.';
   // Keep the fully rigged procedural streetwear skater as the primary character.
@@ -5797,7 +5808,15 @@ function threeDraw(){
   if(b.rightArm)b.rightArm.rotation.x=Math.sin(t)*.34;
   if(b.hips)b.hips.rotation.z=Math.sin(t)*.035;
  }else if(threeWorld&&threeWorld.legs){
-  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;threeWorld.legs[0].rotation.x=Math.sin(t)*.82;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.82;threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.42;threeWorld.arms[1].rotation.x=Math.sin(t)*.42;threeWorld.arms[0].rotation.z=Math.sin(t+Math.PI)*.72;threeWorld.arms[1].rotation.z=Math.sin(t)*.72;threeWorld.torso.rotation.z=Math.sin(t)*.035;
+  threeWorld.animTime+=frameDt*10;const t=threeWorld.animTime;
+  // Corsa leggibile: gambe alternate, braccia opposte, busto elastico e tavola solidale.
+  threeWorld.legs[0].rotation.x=Math.sin(t)*.88;threeWorld.legs[1].rotation.x=Math.sin(t+Math.PI)*.88;
+  threeWorld.arms[0].rotation.x=Math.sin(t+Math.PI)*.58-.08;threeWorld.arms[1].rotation.x=Math.sin(t)*.58-.08;
+  threeWorld.arms[0].rotation.z=Math.sin(t+Math.PI)*.18;threeWorld.arms[1].rotation.z=Math.sin(t)*.18;
+  threeWorld.torso.position.y=1.36+Math.abs(Math.sin(t*2))*.055;
+  threeWorld.torso.rotation.z=Math.sin(t)*.045;
+  threeWorld.torso.rotation.x=Math.sin(t)*.035;
+  if(threeWorld.board){threeWorld.board.rotation.x=Math.sin(t*2)*.025;threeWorld.board.rotation.z=Math.sin(t)*.035;}
  }
  if(threeWorld&&threeWorld.head)threeWorld.head.rotation.x=jump>0?-.08:0;
  if(slide>0){threePlayer.rotation.x=-.22;threePlayer.position.y=-.28}else{threePlayer.rotation.x=0;threePlayer.position.y=jump>0?Math.sin((.82-jump)/.82*Math.PI)*1.8:0}
