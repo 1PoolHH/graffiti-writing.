@@ -6250,7 +6250,7 @@ function finish(){running=false;cancelAnimationFrame(raf);const mission=missionI
 function pauseRun(reason){
  if(!running)return;
  running=false;cancelAnimationFrame(raf);
- show('<div class="wr-result wr-result-pause"><div class="wr-result-kicker">WRITER RUN / PAUSA</div><div class="wr-result-icon">Ⅱ</div><h1>PARTITA IN PAUSA</h1><p>'+reason+'</p><button id="wr-resume">▶ RIPRENDI LA CORSA</button><button class="secondary" id="wr-pause-menu">TORNA AL MENU</button></div>');
+ show(`<div class="wr-result wr-result-pause"><div class="wr-result-kicker">WRITER RUN / PAUSA</div><div class="wr-result-icon">Ⅱ</div><h1>PARTITA IN PAUSA</h1><p>${reason}</p><div class="wr-result-stats"><div><small>DISTANZA</small><b>${Math.floor(dist)} m</b></div><div><small>MONETE</small><b>🪙 ${coins}</b></div><div><small>PUNTEGGIO</small><b>${Math.floor(score).toLocaleString('it-IT')}</b></div><div><small>COMBO</small><b>🔥 x${combo}</b></div></div><button id="wr-resume">▶ RIPRENDI LA CORSA</button><button class="secondary" id="wr-pause-menu">TORNA AL MENU</button></div>`);
  $('wr-resume').onclick=function(){panel.style.display='none';running=true;last=performance.now();raf=requestAnimationFrame(loop)};
  $('wr-pause-menu').onclick=menu;
 }
