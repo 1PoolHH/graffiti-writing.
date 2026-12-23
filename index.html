@@ -5796,7 +5796,7 @@ function threeDraw(){
  threePlayer.position.x+=(lane-1)*2.15*laneAlpha-threePlayer.position.x*laneAlpha;
  threePlayer.scale.y=slide>0?.82:1;threePlayer.rotation.z+=(clamp((lane-targetLane)*.18,-.16,.16)-threePlayer.rotation.z)*(1-Math.exp(-frameDt*12));threePlayer.rotation.x+=((slide>0?.12:jump>0?-.08:0)-threePlayer.rotation.x)*(1-Math.exp(-frameDt*10));
  // Il poliziotto resta alle spalle e si avvicina gradualmente durante la corsa.
- if(threeCop){threeCop.position.x+=(threePlayer.position.x-threeCop.position.x)*Math.min(1,frameDt*2.2);threeCop.position.z=-2.6+Math.min(.65,dist/1200*.65)+(lives===1?.38:0);threeCop.rotation.y=Math.PI+Math.sin(runTime*1.8)*.045;threeCop.scale.y=.64+Math.sin(runTime*9)*.012;const ct=runTime*10;threeCop.userData.legs[0].rotation.x=Math.sin(ct)*.42;threeCop.userData.legs[1].rotation.x=Math.sin(ct+Math.PI)*.42;threeCop.userData.arms[0].rotation.x=Math.sin(ct+Math.PI)*.28;threeCop.userData.arms[1].rotation.x=Math.sin(ct)*.28;}
+ if(threeCop){threeCop.position.x+=(threePlayer.position.x-threeCop.position.x)*Math.min(1,frameDt*2.2);threeCop.position.z=-2.6+Math.min(.65,dist/1200*.65)+(lives===1?.38:0);threeCop.rotation.y=Math.sin(runTime*1.8)*.045;threeCop.scale.y=.64+Math.sin(runTime*9)*.012;const ct=runTime*10;threeCop.userData.legs[0].rotation.x=Math.sin(ct)*.42;threeCop.userData.legs[1].rotation.x=Math.sin(ct+Math.PI)*.42;threeCop.userData.arms[0].rotation.x=Math.sin(ct+Math.PI)*.28;threeCop.userData.arms[1].rotation.x=Math.sin(ct)*.28;}
  if(threeCharacterMixer){threeCharacterMixer.update(frameDt)}
  else if(threeWorld&&threeWorld.skaterBones){
   const b=threeWorld.skaterBones;threeWorld.skaterTime+=frameDt*10;const t=threeWorld.skaterTime;
