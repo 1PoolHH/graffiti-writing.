@@ -6137,11 +6137,14 @@ function locationsScreen(){
  card.querySelectorAll('[data-location]').forEach(btn=>btn.onclick=()=>{const item=locationItems.find(x=>x.id===btn.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();locationsScreen()});
  $('wr-locations-back').onclick=menu;
 }
-function diagnostics(){
+async function diagnostics(){
  running=false;cancelAnimationFrame(raf);
  const checks=[['Canvas 2D',!!ctx],['WebGL',false],['Salvataggio locale',false],['Audio',!!(window.AudioContext||window.webkitAudioContext)]];
  try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');checks[1][1]=!!gl;if(gl){const ext=gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext()}}catch(e){}
  try{const key='wr-diagnostic-probe';localStorage.setItem(key,'1');checks[2][1]=localStorage.getItem(key)==='1';localStorage.removeItem(key)}catch(e){}
+ const localAssets=[['Personaggio SVG', './assets/ui/skater-crimson.svg',false],['Texture 3D SVG','./assets/textures/concrete_dirty.svg',false]];
+ await Promise.all(localAssets.map(async item=>{try{const response=await fetch(item[1],{method:'HEAD',cache:'no-store'});item[2]=response.ok}catch(e){item[2]=false}}));
+ checks.push(['Asset personaggio',localAssets[0][2]],['Texture ambiente',localAssets[1][2]]);
  const state=threeReady?'3D attiva':threeFailed?'Fallback 2D attivo':threeLoading?'3D in caricamento':'3D non ancora inizializzata';
  const row=(name,ok)=>'<div class="wr-diagnostic-row"><span>'+name+'</span><b class="'+(ok?'ok':'warn')+'">'+(ok?'OK':'NON DISPONIBILE')+'</b></div>';
  const assetRow=(name,value)=>'<div class="wr-diagnostic-row"><span>'+name+'</span><b class="'+(value==='caricato'?'ok':'warn')+'">'+value.toUpperCase()+'</b></div>';
