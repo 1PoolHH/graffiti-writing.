@@ -5732,7 +5732,7 @@ function initThree(){
   // arrive without a compatible run clip, leaving a static T-pose on mobile.
   // A deterministic local character avoids that failure and keeps the game playable.
   threePlayer.userData.characterSource='procedural-streetwear';
-  const characterNote=document.getElementById('wr-mobile-note');
+
   if(characterNote)characterNote.textContent='Skater streetwear 3D animato · modello integrato, nessun download esterno necessario.';
   // Prebuild reusable obstacle/coin meshes: no geometry creation during gameplay frames.
   threeShared={
