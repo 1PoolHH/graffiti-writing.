@@ -5698,6 +5698,17 @@ function initThree(){
   copPart(copBody,new T.BoxGeometry(.48,.43,.045),copBackNavy,0,.13,-.194);
   copPart(copBody,new T.BoxGeometry(.39,.025,.018),copBackBlue,0,.34,-.222);
   copPart(copBody,new T.BoxGeometry(.025,.31,.018),copBackBlue,0,.12,-.223);
+  // Fasce riflettenti e targhetta posteriore leggibile anche a distanza.
+  for(const side of [-1,1]){
+    const stripe=copPart(copBody,new T.BoxGeometry(.19,.035,.022),copBackMetal,side*.145,.235,-.229);
+    stripe.rotation.z=side*.16;
+    copPart(copBody,new T.BoxGeometry(.13,.022,.02),copBackGold,side*.145,.18,-.231).rotation.z=side*.16;
+  }
+  const badgeCanvas=document.createElement('canvas');badgeCanvas.width=512;badgeCanvas.height=128;
+  const badgeCtx=badgeCanvas.getContext('2d');badgeCtx.clearRect(0,0,512,128);badgeCtx.fillStyle='#d9e3ed';badgeCtx.font='900 76px Arial';badgeCtx.textAlign='center';badgeCtx.textBaseline='middle';badgeCtx.fillText('POLIZIA',256,66);
+  const badgeTexture=new T.CanvasTexture(badgeCanvas);badgeTexture.colorSpace=T.SRGBColorSpace;
+  const badgeMaterial=new T.MeshBasicMaterial({map:badgeTexture,transparent:true,side:T.DoubleSide,depthWrite:false});
+  copPart(copBody,new T.BoxGeometry(.37,.092,.012),badgeMaterial,0,.285,-.247);
   for(const side of [-1,1]){
     copPart(copBody,new T.SphereGeometry(.13,24,16),copBackNavy,side*.29,.43,0,1.35,.72,1.05);
     copPart(copBody,new T.BoxGeometry(.16,.055,.22),copBackBlue,side*.3,.47,-.035);
