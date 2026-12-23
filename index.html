@@ -5529,6 +5529,11 @@
  #wr-card .wr-home-nav small{font-size:7px}
 }
 
+
+/* Character readability: silhouette, backpack, cargo details and skate gear */
+#wr-card .wr-feature-character img{transform:scale(1.06);transform-origin:center bottom}
+#wr-card .wr-feature-character:after{content:"";position:absolute;bottom:0;left:8%;right:8%;height:4px;border-radius:50%;background:#0009;filter:blur(5px)}
+
 </style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
@@ -5886,6 +5891,22 @@ function initThree(){
   box(torso,0,-.02,-.31,.53,.58,.22,backpackMat);
   box(torso,0,-.18,-.43,.37,.22,.035,strapMat);
   for(const side of [-1,1])box(torso,side*.30,.02,-.015,.075,.53,.075,strapMat);
+  // Backpack da skater con tasca, zip, cuciture e patch grafica visibili dalla camera posteriore.
+  const packTrim=mat(0x697586,.72),packAccent=mat(0xd94cff,.42,.3),packZip=mat(0xc5cbd2,.35,.72);
+  box(torso,0,.205,-.432,.39,.17,.035,strapMat);
+  box(torso,0,-.015,-.455,.245,.205,.025,packTrim);
+  box(torso,0,-.015,-.472,.18,.115,.012,packAccent);
+  box(torso,0,-.14,-.452,.30,.025,.018,packZip);
+  for(const side of [-1,1]){
+    box(torso,side*.245,-.02,-.438,.045,.30,.035,packTrim);
+    box(torso,side*.305,-.10,-.12,.025,.13,.025,packZip);
+    box(torso,side*.31,.18,-.045,.035,.075,.025,packZip);
+  }
+  // Cappuccio e dettagli posteriori della felpa.
+  const hood=mat(0xbab5ad,.9);
+  sphere(torso,0,.31,-.235,.255,.24,.105,hood);
+  box(torso,0,.30,-.322,.29,.12,.035,shirtShade);
+  box(torso,0,.755,-.235,.16,.025,.018,capPeak);
   sphere(torso,0,.53,0,.205,.22,.205,skin);
   sphere(torso,0,.70,-.015,.235,.10,.245,hair);
   sphere(torso,0,.77,0,.25,.115,.26,cap);
@@ -5898,7 +5919,7 @@ function initThree(){
   for(const side of [-1,1]){const pivot=new T.Group();pivot.position.set(side*.39,.27,0);torso.add(pivot);sphere(pivot,side*.12,-.07,0,.17,.19,.19,shirt);limb(pivot,new T.Vector3(side*.12,-.12,0),new T.Vector3(side*.19,-.48,.05),.105,.075,skin);sphere(pivot,side*.19,-.53,.07,.085,.11,.075,skin);arms.push(pivot)}
   // Wide trousers, separate swinging legs and chunky skate shoes with white foxing.
   const legs=[];
-  for(const side of [-1,1]){const pivot=new T.Group();pivot.position.set(side*.22,.91,0);threePlayer.add(pivot);sphere(pivot,0,-.25,0,.235,.39,.245,pants);sphere(pivot,side*.025,-.53,.015,.20,.24,.22,pantsLight);limb(pivot,new T.Vector3(0,-.48,0),new T.Vector3(0,-.82,.02),.17,.145,pants);const foot=new T.Group();foot.position.set(0,-.91,.16);pivot.add(foot);sphere(foot,0,0,.02,.17,.105,.31,shoe);sphere(foot,0,-.065,.045,.18,.045,.32,sole);sphere(foot,0,.055,.18,.12,.018,.11,sole);legs.push(pivot)}
+  for(const side of [-1,1]){const pivot=new T.Group();pivot.position.set(side*.22,.91,0);threePlayer.add(pivot);sphere(pivot,0,-.25,0,.235,.39,.245,pants);sphere(pivot,side*.025,-.53,.015,.20,.24,.22,pantsLight);box(pivot,side*.19,-.36,-.19,.12,.18,.055,pants);box(pivot,side*.19,-.36,-.222,.075,.025,.012,packZip);limb(pivot,new T.Vector3(0,-.48,0),new T.Vector3(0,-.82,.02),.17,.145,pants);const foot=new T.Group();foot.position.set(0,-.91,.16);pivot.add(foot);sphere(foot,0,0,.02,.17,.105,.31,shoe);sphere(foot,0,-.065,.045,.18,.045,.32,sole);sphere(foot,0,.055,.18,.12,.018,.11,sole);box(foot,0,.085,-.12,.13,.025,.045,packTrim);legs.push(pivot)}
   // Skateboard originale sotto i piedi: deck, grip, truck e quattro ruote.
   const board=new T.Group();board.position.set(0,-.17,.08);threePlayer.add(board);
   const deckMat=mat(0x242a31,.42,.48),gripMat=mat(0x11161b,.72),truckMat=mat(0xaeb8bd,.72,.68),wheelMat=mat(0xe8e4d8,.68);
