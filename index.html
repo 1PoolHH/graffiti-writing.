@@ -5390,7 +5390,54 @@
 #wr-card .wr-leaderboard{display:grid;gap:8px;margin:14px 0}
 #wr-card .wr-leaderboard>div{display:flex;justify-content:space-between;padding:12px;background:#ffffff10;border-radius:10px;color:#f4d03f}
 @media(max-width:390px){#wr-card .wr-feature{min-height:125px;padding:11px}#wr-card .wr-outfit-card{font-size:9px}#wr-card .wr-outfit-avatar{height:46px}#wr-card .wr-home-nav small{font-size:8px}}
-@media(max-width:390px){#wr-card .wr-outfit-avatar{height:70px}}@media(max-height:520px) and (orientation:landscape){#wr-hud{padding:7px 10px}#wr-brand{font-size:15px}#wr-top{gap:5px}#wr-stats{gap:4px}.wr-pill{padding:4px 7px;font-size:11px}#wr-progress{margin:5px 0}#wr-bottom{gap:6px}#wr-help{font-size:10px;max-width:48%}.wr-control{width:44px;height:44px;border-radius:11px;font-size:19px}#wr-controls{gap:5px}#wr-pause{padding:5px 8px;min-width:34px}#wr-close{padding:5px 8px}}\n</style>
+@media(max-width:390px){#wr-card .wr-outfit-avatar{height:70px}}@media(max-height:520px) and (orientation:landscape){#wr-hud{padding:7px 10px}#wr-brand{font-size:15px}#wr-top{gap:5px}#wr-stats{gap:4px}.wr-pill{padding:4px 7px;font-size:11px}#wr-progress{margin:5px 0}#wr-bottom{gap:6px}#wr-help{font-size:10px;max-width:48%}.wr-control{width:44px;height:44px;border-radius:11px;font-size:19px}#wr-controls{gap:5px}#wr-pause{padding:5px 8px;min-width:34px}#wr-close{padding:5px 8px}}\n
+/* HUD refresh: gerarchia più chiara, leggibile su telefono e con aree touch ampie */
+#wr-hud{padding: max(12px,env(safe-area-inset-top)) clamp(10px,2.6vw,22px) max(12px,env(safe-area-inset-bottom));gap:12px}
+#wr-top{align-items:flex-start;gap:10px}
+#wr-brand{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #ffffff30;border-radius:12px;background:linear-gradient(110deg,#111827ed,#20162fe8);font-size:clamp(15px,3.8vw,22px);letter-spacing:.4px;box-shadow:0 5px 18px #0007}
+#wr-brand:before{content:"";width:7px;height:7px;border-radius:50%;background:#c9ff43;box-shadow:0 0 12px #c9ff43}
+#wr-top>div:first-child>.wr-pill{margin-top:7px!important;display:inline-flex!important;align-items:center;gap:7px;background:#111827e8;border-color:#ffffff30;padding:8px 12px;font-size:12px;letter-spacing:.7px}
+#wr-top>div:last-child{gap:6px!important}
+#wr-stats{gap:6px;justify-content:flex-end}
+#wr-stats .wr-pill{min-width:62px;text-align:center;padding:8px 10px;background:#111827e8;border-color:#ffffff30;box-shadow:0 4px 14px #0005}
+#wr-lives{color:#ff7184;letter-spacing:1px}
+#wr-pause,#wr-close{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:12px;background:#111827e8;box-shadow:0 4px 14px #0005}
+#wr-pause{border-color:#f4d03f80}
+#wr-close{border-color:#ffffff40}
+#wr-progress{height:7px;margin:0 0 10px;background:#080d18d9;border:1px solid #ffffff25;box-shadow:0 2px 9px #0006}
+#wr-progress span{background:linear-gradient(90deg,#a8ef35,#f4d03f);box-shadow:0 0 12px #d4ef48a0}
+#wr-bottom{align-items:flex-end;gap:12px;padding:10px 11px;border:1px solid #ffffff25;border-radius:17px;background:linear-gradient(110deg,#101827df,#191326e8);box-shadow:0 7px 24px #0007;backdrop-filter:blur(8px)}
+#wr-help{max-width:42%;font-size:clamp(10px,2.5vw,12px);line-height:1.55;color:#f1f3f7;text-shadow:none}
+#wr-mobile-note{display:inline-block;margin-top:3px;color:#b9c3d2}
+#wr-controls{gap:7px;align-items:center}
+.wr-control{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);border:1px solid #ffffff55;border-radius:15px;background:linear-gradient(155deg,#30394bfa,#141c2afa);box-shadow:0 4px 0 #070a11,0 7px 14px #0007;font-size:22px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wr-control:active{transform:translateY(2px);box-shadow:0 2px 0 #070a11;background:#f4d03f;color:#111}
+#wr-panel{padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));}
+#wr-card{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a34ce8 #11131c}
+#wr-card button{min-height:44px}
+@media(max-width:430px){
+ #wr-hud{padding-left:9px;padding-right:9px}
+ #wr-top{gap:5px}
+ #wr-brand{font-size:14px;padding:8px 9px}
+ #wr-top>div:first-child>.wr-pill{font-size:10px;padding:7px 9px}
+ #wr-top>div:last-child{gap:4px!important}
+ #wr-stats{gap:4px}
+ #wr-stats .wr-pill{min-width:48px;padding:7px 6px;font-size:11px}
+ #wr-pause,#wr-close{width:35px;height:35px}
+ #wr-bottom{padding:8px;gap:7px;border-radius:14px}
+ #wr-help{max-width:34%;font-size:9px}
+ #wr-controls{gap:5px}
+ .wr-control{width:clamp(43px,11vw,49px);height:clamp(43px,11vw,49px);border-radius:12px;font-size:19px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #wr-bottom{padding:5px 8px}
+ #wr-help{max-width:42%}
+ .wr-control{width:42px;height:42px}
+ #wr-progress{margin-bottom:5px}
+}
+@media(hover:hover) and (pointer:fine){.wr-control:hover{border-color:#f4d03f;background:#273347}}
+
+</style>
 <button id="wr-open" type="button">🏃 <b>WRITER RUN</b> · GIOCA</button>
 <div id="wr-game" aria-label="Writer Run game">
  <canvas id="wr-stage"></canvas>
