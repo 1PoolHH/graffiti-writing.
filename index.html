@@ -5400,7 +5400,7 @@
 #wr-card .wr-home-nav small{font-size:9px;font-weight:1000}
 #wr-card .wr-home-foot{display:flex;justify-content:space-between;align-items:center;color:#aeb8c9;font-size:10px;margin-top:10px}
 #wr-card .wr-home-foot button{background:#313849;color:#fff;font-size:10px;padding:6px 10px;margin:0}
-#wr-card .wr-leaderboard{display:grid;gap:8px;margin:14px 0}
+#wr-card .wr-diagnostic-list{display:grid;gap:6px;margin:12px 0;text-align:left}\n#wr-card .wr-diagnostic-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff0b;font-size:11px}\n#wr-card .wr-diagnostic-row b{font-size:9px;letter-spacing:.5px}.wr-diagnostic-row .ok{color:#70e3a1}.wr-diagnostic-row .warn{color:#f3c75b}\n#wr-card .wr-diagnostic-foot{font-size:10px;color:#aab4c6}\n#wr-card .wr-leaderboard{display:grid;gap:8px;margin:14px 0}
 #wr-card .wr-leaderboard>div{display:flex;justify-content:space-between;padding:12px;background:#ffffff10;border-radius:10px;color:#f4d03f}
 @media(max-width:390px){#wr-card .wr-feature{min-height:125px;padding:11px}#wr-card .wr-outfit-card{font-size:9px}#wr-card .wr-outfit-avatar{height:46px}#wr-card .wr-home-nav small{font-size:8px}}
 @media(max-width:390px){#wr-card .wr-outfit-avatar{height:70px}}@media(max-height:520px) and (orientation:landscape){#wr-hud{padding:7px 10px}#wr-brand{font-size:15px}#wr-top{gap:5px}#wr-stats{gap:4px}.wr-pill{padding:4px 7px;font-size:11px}#wr-progress{margin:5px 0}#wr-bottom{gap:6px}#wr-help{font-size:10px;max-width:48%}.wr-control{width:44px;height:44px;border-radius:11px;font-size:19px}#wr-controls{gap:5px}#wr-pause{padding:5px 8px;min-width:34px}#wr-close{padding:5px 8px}}\n
@@ -5619,7 +5619,7 @@ function save(){try{
 save();
 function hasUpgrade(id){return Array.isArray(saved.upgrades)&&saved.upgrades.includes(id)}
 
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeEnvironment=null,threeLocationProps=null,threeReady=false,threeFailed=false,threeLoading=false,threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(threeRenderer&&threeCamera){threeRenderer.setSize(W,H,false);threeCamera.aspect=W/H;threeCamera.updateProjectionMatrix();threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))}}let THREE=null,threeRenderer=null,threeScene=null,threeCamera=null,threePlayer=null,threeCop=null,threeWorld=null,threeEnvironment=null,threeLocationProps=null,threeReady=false,threeFailed=false,threeLoading=false,threeAssetStatus={train:'in attesa',station:'in attesa',turnstile:'in attesa',bench:'in attesa'},threeDyn=[],threePool=[],threeShared=null,threeSleepers=[],threeScroller=[],threeLights=[],threeRunSpeed=0,threeFallbackTrain=null,threeImportedAssets=[],threeCharacterMixer=null;
 addEventListener('resize',resize);resize();
 function mat(color,rough=.72,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
@@ -5750,8 +5750,9 @@ function initThree(){
      carriage.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});host.add(carriage);
      threeImportedAssets.push(carriage);
     }
+    threeAssetStatus.train='caricato';
     const note=document.getElementById('wr-mobile-note');if(note)note.textContent='Modelli 3D esterni caricati · metro e arredi di stazione.';
-   },undefined,err=>console.warn('Metro GLB non disponibile; resta il treno integrato.',err));
+   },undefined,err=>{threeAssetStatus.train='fallback';console.warn('Metro GLB non disponibile; resta il treno integrato.',err)});
    assetLoader.load(stationUrl,gltf=>{
     const source=gltf.scene;
     for(const index of [2,5]){
@@ -5760,18 +5761,20 @@ function initThree(){
      entrance.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});host.add(entrance);
      threeImportedAssets.push(entrance);
     }
-   },undefined,err=>console.warn('Station entrance GLB non disponibile.',err));
+    threeAssetStatus.station='caricato';
+   },undefined,err=>{threeAssetStatus.station='fallback';console.warn('Station entrance GLB non disponibile.',err)});
    const propAssets=[
-    {url:'https://cdn.mint.gg/owned-artifacts/4cfc9b03650ef8668e2ad6fc96fe027985f353c3bf28985f0f6afe41f7ea0e74',scale:.72,positions:[[-2.35,0,-1.7],[2.35,0,1.7]]},
-    {url:'https://cdn.mint.gg/owned-artifacts/b2da53ee1b8ec8788170f1758d30d555333bba83465ee3d976730fa33c458723',scale:.78,positions:[[-2.55,0,2.4],[2.55,0,-2.4]]}
+    {id:'turnstile',url:'https://cdn.mint.gg/owned-artifacts/4cfc9b03650ef8668e2ad6fc96fe027985f353c3bf28985f0f6afe41f7ea0e74',scale:.72,positions:[[-2.35,0,-1.7],[2.35,0,1.7]]},
+    {id:'bench',url:'https://cdn.mint.gg/owned-artifacts/b2da53ee1b8ec8788170f1758d30d555333bba83465ee3d976730fa33c458723',scale:.78,positions:[[-2.55,0,2.4],[2.55,0,-2.4]]}
    ];
    for(const prop of propAssets)assetLoader.load(prop.url,gltf=>{
     for(const index of [1,6]){
      const host=threeScroller[index];if(!host)continue;
      for(const pos of prop.positions){const item=gltf.scene.clone(true);item.scale.setScalar(prop.scale);item.position.set(pos[0],pos[1],pos[2]);item.rotation.y=pos[0]<0?Math.PI/2:-Math.PI/2;item.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});host.add(item);threeImportedAssets.push(item)}
     }
-   },undefined,err=>console.warn('Metro prop GLB non disponibile.',err));
-  }).catch(err=>console.warn('GLTFLoader non disponibile; resta la scena procedurale.',err));
+    threeAssetStatus[prop.id]='caricato';
+   },undefined,err=>{threeAssetStatus[prop.id]='fallback';console.warn('Metro prop GLB non disponibile.',err)});
+  }).catch(err=>{for(const key of Object.keys(threeAssetStatus))threeAssetStatus[key]='fallback';console.warn('GLTFLoader non disponibile; resta la scena procedurale.',err)});
   // Location-specific scenery: Neon Yard and Harbor Terminal are real scene props, not only color filters.
   threeLocationProps={neon:new T.Group(),harbor:new T.Group()};
   threeScene.add(threeLocationProps.neon,threeLocationProps.harbor);
@@ -6131,6 +6134,18 @@ function locationsScreen(){
  card.querySelectorAll('[data-location]').forEach(btn=>btn.onclick=()=>{const item=locationItems.find(x=>x.id===btn.dataset.location);if(!item)return;if(!saved.locations.includes(item.id)){if(saved.coins<item.cost)return;saved.coins-=item.cost;saved.locations.push(item.id)}saved.location=item.id;save();applyLocation();locationsScreen()});
  $('wr-locations-back').onclick=menu;
 }
+function diagnostics(){
+ running=false;cancelAnimationFrame(raf);
+ const checks=[['Canvas 2D',!!ctx],['WebGL',false],['Salvataggio locale',false],['Audio',!!(window.AudioContext||window.webkitAudioContext)]];
+ try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');checks[1][1]=!!gl;if(gl){const ext=gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext()}}catch(e){}
+ try{const key='wr-diagnostic-probe';localStorage.setItem(key,'1');checks[2][1]=localStorage.getItem(key)==='1';localStorage.removeItem(key)}catch(e){}
+ const state=threeReady?'3D attiva':threeFailed?'Fallback 2D attivo':threeLoading?'3D in caricamento':'3D non ancora inizializzata';
+ const row=(name,ok)=>'<div class="wr-diagnostic-row"><span>'+name+'</span><b class="'+(ok?'ok':'warn')+'">'+(ok?'OK':'NON DISPONIBILE')+'</b></div>';
+ const assetRow=(name,value)=>'<div class="wr-diagnostic-row"><span>'+name+'</span><b class="'+(value==='caricato'?'ok':'warn')+'">'+value.toUpperCase()+'</b></div>';
+ show('<div class="wr-big">🛠️</div><h1>TEST TECNICO</h1><p>Controlli rapidi eseguiti su questo dispositivo.</p><div class="wr-diagnostic-list">'+checks.map(c=>row(c[0],c[1])).join('')+row('Renderer '+state,threeReady||threeFailed)+'</div><h2 class="wr-board-title">ASSET 3D ESTERNI</h2><div class="wr-diagnostic-list">'+Object.entries(threeAssetStatus).map(([k,v])=>assetRow(k,v)).join('')+'</div><p class="wr-diagnostic-foot">Schermo: '+innerWidth+' × '+innerHeight+' px · DPR '+(devicePixelRatio||1)+'</p><button id="wr-diag-retry">RIPROVA CARICAMENTO 3D</button><button class="secondary" id="wr-diag-back">← TORNA ALLE ISTRUZIONI</button>');
+ $('wr-diag-retry').onclick=()=>{if(threeFailed){threeFailed=false;threeLoading=false;threeAssetStatus={train:'in attesa',station:'in attesa',turnstile:'in attesa',bench:'in attesa'};initThree()}diagnostics()};
+ $('wr-diag-back').onclick=howToPlay;
+}
 function howToPlay(){
  running=false;cancelAnimationFrame(raf);
  show(`<div class="wr-big">🎮</div><h1>COME SI GIOCA</h1>
@@ -6138,10 +6153,10 @@ function howToPlay(){
  <p><strong>SALTA E SCIVOLA</strong><br>Scorri verso l’alto per saltare barriere e coni; verso il basso per passare sotto i cancelli.</p>
  <p><strong>EVITA I TRENI</strong><br>I treni bloccano la corsia: spostati in una delle altre due.</p>
  <p><strong>DUE CUORI</strong><br>Hai due possibilità. Al secondo urto la polizia ti raggiunge e la corsa termina.</p>
- <p><strong>RACCOGLI MONETE</strong><br>Le monete viola valgono 5. Usale nello Street Shop per outfit, potenziamenti, ambientazioni e strumenti per il generatore.</p><p><strong>MISSIONI DI LIVELLO</strong><br>Ogni livello propone un obiettivo: raccogli monete, schiva ostacoli o costruisci una combo. Completalo per ottenere monete bonus.</p><p><strong>QUASI PRESO</strong><br>Passa vicino a un ostacolo senza urtarlo per guadagnare punti extra.</p>
+ <p><strong>RACCOGLI MONETE</strong><br>Le monete viola valgono 5. Usale nello Street Shop per outfit, potenziamenti, ambientazioni e strumenti per il generatore.</p><p><strong>MISSIONI DI LIVELLO</strong><br>Ogni livello propone un obiettivo: raccogli monete, schiva ostacoli, costruisci una combo o trova 3 monete viola. Completalo per ottenere monete bonus.</p><p><strong>QUASI PRESO</strong><br>Passa vicino a un ostacolo senza urtarlo per guadagnare punti extra.</p>
  <p><strong>OBIETTIVO</strong><br>Raggiungi 1.200 metri per completare il livello e sbloccare una ricompensa.</p>
- <button id="wr-how-back">← TORNA ALLA HOME</button><button class="secondary" id="wr-how-play">▶ GIOCA ORA</button>`);
- $('wr-how-back').onclick=menu;$('wr-how-play').onclick=start;
+ <button id="wr-how-back">← TORNA ALLA HOME</button><button class="secondary" id="wr-how-play">▶ GIOCA ORA</button><button class="secondary" id="wr-how-diagnostics">🛠️ TEST TECNICO</button>`);
+ $('wr-how-back').onclick=menu;$('wr-how-play').onclick=start;$('wr-how-diagnostics').onclick=diagnostics;
 }
 function menu(){
  running=false;cancelAnimationFrame(raf);$('wr-level').textContent='LIVELLO '+saved.level;
